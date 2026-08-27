@@ -34,6 +34,11 @@ namespace SonDirenis.Hero.Systems
         {
             float dt = SystemAPI.Time.DeltaTime;
 
+            if (!SystemAPI.TryGetSingleton(out SkillModifiers skill))
+            {
+                skill = SkillModifiers.Identity;
+            }
+
             foreach (var (transform, girdi, ayar, hero) in
                      SystemAPI.Query<RefRW<LocalTransform>, RefRO<HeroInput>,
                                      RefRO<HeroMovementConfig>>()
@@ -54,7 +59,7 @@ namespace SonDirenis.Hero.Systems
                     continue;
                 }
 
-                float hiz = ayar.ValueRO.MoveSpeed;
+                float hiz = ayar.ValueRO.MoveSpeed * skill.HeroMoveSpeed;
 
                 // Saldırı sırasında hareket kısıtlı ama sıfır değil.
                 if (SystemAPI.HasComponent<HeroComboState>(hero) &&

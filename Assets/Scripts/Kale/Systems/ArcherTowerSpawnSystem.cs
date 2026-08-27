@@ -1,3 +1,4 @@
+using SonDirenis.Shared;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -28,6 +29,11 @@ namespace SonDirenis.Kale.Systems
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            if (!SystemAPI.TryGetSingleton(out SkillModifiers skill))
+            {
+                skill = SkillModifiers.Identity;
+            }
+
             var ecb = new EntityCommandBuffer(Allocator.Temp);
 
             foreach (var (config, transform, kule) in
@@ -35,7 +41,7 @@ namespace SonDirenis.Kale.Systems
                               .WithNone<ArcherTowerSpawned>()
                               .WithEntityAccess())
             {
-                int adet = math.max(0, config.ValueRO.UnitCount);
+                int adet = math.max(0, config.ValueRO.UnitCount + skill.ArcherUnitBonus);
 
                 for (int i = 0; i < adet; i++)
                 {
@@ -52,8 +58,8 @@ namespace SonDirenis.Kale.Systems
 
                     ecb.AddComponent(birim, new ArcherUnit
                     {
-                        Damage = config.ValueRO.Damage,
-                        FireInterval = config.ValueRO.FireInterval,
+                        Damage = config.ValueRO.Damage * skill.TowerDamage,
+                        FireInterval = config.ValueRO.FireInterval * skill.TowerFireInterval,
                     });
 
                     // Atışları kaydır: birimler sırayla ateş etsin, hep birlikte değil.

@@ -40,10 +40,19 @@ namespace SonDirenis.Kale.Systems
             var dusmanlar = _dusmanSorgusu.ToEntityArray(Allocator.TempJob);
             var konumlar = _dusmanSorgusu.ToComponentDataArray<LocalTransform>(Allocator.TempJob);
 
+            if (!SystemAPI.TryGetSingleton(out SkillModifiers skill))
+            {
+                skill = SkillModifiers.Identity;
+            }
+
             var hedefIsi = new HedefSecJob
             {
                 Dusmanlar = dusmanlar,
                 Konumlar = konumlar,
+
+                // Menzil çarpanı burada uygulanıyor: TowerRange taşıyan HER kule tipi
+                // tek yerden faydalansın, dört sistemde tekrarlanmasın.
+                MenzilCarpani = skill.TowerRange,
             };
 
             state.Dependency = hedefIsi.ScheduleParallel(state.Dependency);
@@ -58,13 +67,15 @@ namespace SonDirenis.Kale.Systems
     {
         [ReadOnly] public NativeArray<Entity> Dusmanlar;
         [ReadOnly] public NativeArray<LocalTransform> Konumlar;
+        public float MenzilCarpani;
 
         public void Execute(in LocalTransform transform, in TowerRange range, ref TowerTarget target)
         {
             // TODO(performans): kaba O(kule × düşman) tarama. Docs/Mekanikler.md'deki
             // 100+ eşzamanlı düşman hedefinde bu yetmeyecek — spatial hash/grid'e geçilecek.
             // Şimdilik doğruluk önce, optimizasyon stres testinden sonra.
-            float enIyi = range.Value * range.Value;
+            float etkinMenzil = range.Value * MenzilCarpani;
+            float enIyi = etkinMenzil * etkinMenzil;
             Entity enIyiHedef = Entity.Null;
 
             for (int i = 0; i < Dusmanlar.Length; i++)

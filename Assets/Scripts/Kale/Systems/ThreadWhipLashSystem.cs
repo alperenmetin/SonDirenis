@@ -1,3 +1,4 @@
+using SonDirenis.Shared;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -28,6 +29,11 @@ namespace SonDirenis.Kale.Systems
         public void OnUpdate(ref SystemState state)
         {
             float dt = SystemAPI.Time.DeltaTime;
+            if (!SystemAPI.TryGetSingleton(out SkillModifiers skill))
+            {
+                skill = SkillModifiers.Identity;
+            }
+
             var ecb = new EntityCommandBuffer(Allocator.Temp);
 
             foreach (var (config, transform, target, durum, kule) in
@@ -65,17 +71,18 @@ namespace SonDirenis.Kale.Systems
                     Origin = kok,
                     Direction = yon,
                     Length = 0f,
-                    MaxLength = config.ValueRO.MaxLength,
+                    MaxLength = config.ValueRO.MaxLength * skill.TowerRange,
                     ExtendSpeed = config.ValueRO.ExtendSpeed,
                     RetractSpeed = config.ValueRO.RetractSpeed,
-                    Damage = config.ValueRO.Damage,
+                    Damage = config.ValueRO.Damage * skill.TowerDamage,
                     HitRadius = config.ValueRO.HitRadius,
                     Extending = true,
                     Source = kule,
                 });
                 ecb.AddBuffer<WhipHitRecord>(kirbac);
 
-                durum.ValueRW.Cooldown = config.ValueRO.LashInterval;
+                durum.ValueRW.Cooldown =
+                    config.ValueRO.LashInterval * skill.TowerFireInterval;
             }
 
             ecb.Playback(state.EntityManager);

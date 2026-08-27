@@ -33,6 +33,11 @@ namespace SonDirenis.Hero.Systems
         {
             float dt = SystemAPI.Time.DeltaTime;
 
+            if (!SystemAPI.TryGetSingleton(out SkillModifiers skill))
+            {
+                skill = SkillModifiers.Identity;
+            }
+
             foreach (var (girdi, ayar, durum, hero) in
                      SystemAPI.Query<RefRO<HeroInput>, RefRO<PremonitionDashConfig>,
                                      RefRW<PremonitionDashState>>()
@@ -54,8 +59,10 @@ namespace SonDirenis.Hero.Systems
                 }
                 else if (girdi.ValueRO.DashPressed && durum.ValueRO.CooldownRemaining <= 0f)
                 {
-                    durum.ValueRW.ActiveRemaining = ayar.ValueRO.Duration;
-                    durum.ValueRW.CooldownRemaining = ayar.ValueRO.Cooldown;
+                    durum.ValueRW.ActiveRemaining =
+                        ayar.ValueRO.Duration + skill.DashDurationBonus;
+                    durum.ValueRW.CooldownRemaining =
+                        ayar.ValueRO.Cooldown * skill.DashCooldown;
                 }
 
                 bool aktif = durum.ValueRO.ActiveRemaining > 0f;

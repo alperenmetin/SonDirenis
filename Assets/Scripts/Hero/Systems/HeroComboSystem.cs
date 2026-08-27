@@ -38,6 +38,12 @@ namespace SonDirenis.Hero.Systems
             float dt = SystemAPI.Time.DeltaTime;
             var ecb = new EntityCommandBuffer(Allocator.Temp);
 
+            // Skill ağacı olmayabilir (testler, erken sahneler) — o zaman etkisiz kimlik.
+            if (!SystemAPI.TryGetSingleton(out SkillModifiers skill))
+            {
+                skill = SkillModifiers.Identity;
+            }
+
             NativeArray<Entity> dusmanlar = default;
             NativeArray<LocalTransform> konumlar = default;
             bool dusmanlarAlindi = false;
@@ -84,6 +90,8 @@ namespace SonDirenis.Hero.Systems
                     float hasar = sonVurus
                         ? ayar.ValueRO.Damage * ayar.ValueRO.FinisherMultiplier
                         : ayar.ValueRO.Damage;
+
+                    hasar *= skill.HeroDamage;
 
                     YayaVur(ref ecb, transform.ValueRO, ayar.ValueRO, hasar,
                             dusmanlar, konumlar);

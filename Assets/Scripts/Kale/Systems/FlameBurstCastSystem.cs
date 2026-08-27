@@ -1,3 +1,4 @@
+using SonDirenis.Shared;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -24,6 +25,11 @@ namespace SonDirenis.Kale.Systems
         public void OnUpdate(ref SystemState state)
         {
             float dt = SystemAPI.Time.DeltaTime;
+            if (!SystemAPI.TryGetSingleton(out SkillModifiers skill))
+            {
+                skill = SkillModifiers.Identity;
+            }
+
             var ecb = new EntityCommandBuffer(Allocator.Temp);
 
             foreach (var (config, target, durum, kule) in
@@ -52,14 +58,15 @@ namespace SonDirenis.Kale.Systems
                 ecb.AddComponent(telegraf, new FlameTelegraph
                 {
                     Center = merkez,
-                    Radius = config.ValueRO.BurstRadius,
+                    Radius = config.ValueRO.BurstRadius * skill.TowerRange,
                     TimeRemaining = config.ValueRO.TelegraphDuration,
                     TotalDuration = config.ValueRO.TelegraphDuration,
-                    Damage = config.ValueRO.Damage,
+                    Damage = config.ValueRO.Damage * skill.TowerDamage,
                     Source = kule,
                 });
 
-                durum.ValueRW.Cooldown = config.ValueRO.CastInterval;
+                durum.ValueRW.Cooldown =
+                    config.ValueRO.CastInterval * skill.TowerFireInterval;
             }
 
             ecb.Playback(state.EntityManager);
