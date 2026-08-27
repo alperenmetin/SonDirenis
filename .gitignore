@@ -34,3 +34,7 @@ Thumbs.db
 
 # Codex devretme logu (isteğe bağlı, istersen bu satırı sil ve logları da commit'le)
 .codex-devir-log/
+
+# Unity batchmode doğrulama çıktıları
+batch.log
+test-sonuc.xml

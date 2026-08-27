@@ -112,11 +112,37 @@ değiştirebilir, her seferinde Codex'e gerek kalmaz.
 ## Doğrulama Hattı
 
 **Otomatik (her devredilen görevden sonra Codex/Claude Code çalıştırır):**
+
+Tek komut — `Tools/dogrula.ps1`. Çıkış kodu: `0` geçti, `1` test kaldı, `2` derleme hatası,
+`3` Unity sonuç üretemedi.
+
+```powershell
+powershell -File Tools\dogrula.ps1
 ```
-"<Unity Editor yolu>\Unity.exe" -batchmode -nographics -projectPath "<proje yolu>" ^
-  -runTests -testPlatform EditMode -testResults "<proje yolu>\test-sonuc.xml" ^
-  -logFile "<proje yolu>\batch.log" -quit
-```
+
+Betik üç şeyi halleder — üçü de 27 Ağustos 2026'da fiilen tökezletti, sırayla teşhis edildi:
+
+1. **`-quit` YOK.** Unity Test Framework dokümantasyonu `-runTests` ile `-quit`'in birlikte
+   kullanılmamasını söylüyor: Unity testler bitince kendi çıkar, `-quit` testler koşmadan
+   kapanmaya sebep olabiliyor. (Bu bölümün ilk sürümündeki snippet `-quit` içeriyordu, yanlıştı.)
+2. **Ayna proje.** Unity Editor projeyi açıkken proje klasörünü kilitler; `-batchmode` projeyi
+   açamadan çıkar. Betik `Assets/`, `Packages/`, `ProjectSettings/` klasörlerini
+   `C:\Users\tosbaga\SonDirenis-dogrulama` ayna projesine robocopy `/MIR` ile kopyalayıp
+   doğrulamayı orada koşar — böylece Tosbaga'nın açık Editor'ü kapatılmak zorunda kalmaz.
+   Ayna projenin kendi `Library/`'si kalıcı, sonraki koşular hızlı (~40 sn).
+3. **`Start-Process -Wait`.** `Unity.exe` Windows'ta GUI-subsystem bir uygulama —
+   `& $Unity ...` çağrısı ANINDA döner, PowerShell beklemez. Beklemeden sonucu okumaya
+   çalışmak "dosya yok" hatası verir.
+
+Ayrıca `batch.log`'da erken bir yerde duran
+`Application will terminate with return code 1` satırı **yanıltıcıdır** — Unity'nin önceden
+ayırdığı dolgu satırı, koşu başarılıysa arkasından normal log devam eder. Gerçek karar için
+`test-sonuc.xml`'e ve `error CS` taramasına bak, bu satıra değil.
+
+Ayna proje bir yan etki bırakıyor: Unity `.meta` dosyalarını orada üretir. Yeni dosya
+eklendiğinde üretilen `.meta`'ları kaynak projeye geri kopyala (GUID kararlılığı için
+`.meta` dosyaları commit'lenmeli).
+
 ([Unity Test Framework komut satırı referansı](https://docs.unity3d.com/Packages/com.unity.test-framework@1.0/manual/reference-command-line.html))
 Derleme hatası varsa test koşmadan önce zaten `batch.log`'da görünür. Codex her yeni
 sistem/mekanik eklediğinde en az bir EditMode testi de yazmalı (örn. "3 dalga sonra
