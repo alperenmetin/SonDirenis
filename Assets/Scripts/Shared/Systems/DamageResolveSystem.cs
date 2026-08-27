@@ -53,6 +53,8 @@ namespace SonDirenis.Shared
                 bool kuleHasarinaBagisik = SystemAPI.HasComponent<ImmuneToTowerDamage>(entity);
 
                 float toplam = 0f;
+                bool heroKatkisiVar = false;
+
                 for (int i = 0; i < damages.Length; i++)
                 {
                     if (damages[i].FromTower && kuleHasarinaBagisik)
@@ -61,6 +63,11 @@ namespace SonDirenis.Shared
                     }
 
                     toplam += damages[i].Amount;
+
+                    if (!damages[i].FromTower)
+                    {
+                        heroKatkisiVar = true;
+                    }
                 }
 
                 damages.Clear();
@@ -76,6 +83,12 @@ namespace SonDirenis.Shared
                 if (yeniCan <= 0f && !SystemAPI.HasComponent<DeadTag>(entity))
                 {
                     ecb.AddComponent<DeadTag>(entity);
+
+                    // VARSAYIM: öldürücü karede Hero kaynaklı (kule dışı) hasar varsa
+                    // kredi Hero'nun. Son vuruşun kime ait olduğunu tam izlemek yerine
+                    // bu seçildi; ekonominin TBD olduğu bir noktada daha karmaşık bir
+                    // kredi modeli kurmak erken olurdu.
+                    ecb.AddComponent(entity, new KillCredit { ToHero = heroKatkisiVar });
                 }
             }
 

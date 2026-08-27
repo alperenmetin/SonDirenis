@@ -21,4 +21,17 @@ namespace SonDirenis.Shared
     public struct DeadTag : IComponentData
     {
     }
+
+    /// <summary>
+    /// Öldürme kredisi. <see cref="DamageResolveSystem"/> ölüm karesinde ekler; ekonomi
+    /// sistemi bunu okuyup doğru para birimine yazar.
+    ///
+    /// <see cref="DeadTag"/>'den ayrı tutuldu: biri "öldü mü" sorusunun cevabı, diğeri
+    /// "kim öldürdü" — farklı sorular, farklı tüketiciler.
+    /// </summary>
+    public struct KillCredit : IComponentData
+    {
+        /// <summary>Öldürücü darbede Hero kaynaklı (kule dışı) hasar var mıydı.</summary>
+        public bool ToHero;
+    }
 }
