@@ -79,7 +79,7 @@ namespace SonDirenis.Kale.Systems
                 return;
             }
 
-            if (ekonomi.ValueRO.TowerCurrency < kart.Cost)
+            if (ekonomi.ValueRO.Money < kart.Cost)
             {
                 return;
             }
@@ -96,7 +96,7 @@ namespace SonDirenis.Kale.Systems
                 return;
             }
 
-            ekonomi.ValueRW.TowerCurrency -= kart.Cost;
+            ekonomi.ValueRW.Money -= kart.Cost;
 
             kart.Purchased = true;
             kartlar[istek.CardIndex] = kart;

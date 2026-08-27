@@ -3,31 +3,37 @@ using Unity.Entities;
 namespace SonDirenis.Kale
 {
     /// <summary>
-    /// Run-içi ekonomi. İKİSİ DE run-içi (Docs/Mimari.md → "Run-İçi Ekonomi vs. Kalıcı
-    /// Meta-İlerleme" bölümündeki düzeltme: "kule kalıcı / hero geçici" YANLIŞTI).
+    /// Run-içi ekonomi: TEK para birimi.
     ///
-    /// Bu yüzden ikisi de normal bir runtime singleton'da duruyor, kalıcı save yapısında
-    /// değil. Meta-ilerleme katmanı ayrı ve henüz tasarlanmadı.
+    /// REVİZYON (28 Ağustos 2026, Tosbaga): Önceki modelde iki para vardı (Hero Parası +
+    /// Kule Parası). Artık tek bir PARA var ve tek işi kule satın almak. Hero geliştirme
+    /// para ile değil, kalıcı HERO PUANI ile yapılıyor
+    /// (bkz. <see cref="Shared.MetaProgress"/>).
+    ///
+    /// Bu para run bitince kaybolur — kalıcı olan tek şey puanlar.
     /// </summary>
     public struct RunEconomy : IComponentData
     {
-        /// <summary>Hero'yu geliştirmek/yeni hero açmak için. Hero ölürse kaybolur.</summary>
-        public int HeroCurrency;
-
-        /// <summary>Kule inşa/yükseltme için. Ölümden etkilenip etkilenmediği TBD.</summary>
-        public int TowerCurrency;
+        /// <summary>Kule satın almak için kullanılan run-içi para.</summary>
+        public int Money;
     }
 
     /// <summary>
-    /// Öldürme ödülleri.
+    /// Öldürme ödülleri. Bir öldürme HEM para HEM puan verir; puanın hangi ağaca
+    /// gideceğini öldürme kredisi belirler (Hero'nun öldürdüğü → hero puanı, kulelerin
+    /// öldürdüğü → kule puanı).
     ///
-    /// VARSAYIM (Docs/Mekanikler.md kazanım kaynağını TBD bırakıyor, placeholder olarak
-    /// bunu öneriyor): Hero'nun bizzat öldürdükleri → Hero Parası, diğer her öldürme
-    /// (kule kaynaklı) → Kule Parası. TODO(denge): miktarlar tamamen placeholder.
+    /// TODO(denge): miktarlar tamamen placeholder.
     /// </summary>
     public struct RewardConfig : IComponentData
     {
-        public int HeroKillReward;
-        public int TowerKillReward;
+        /// <summary>Öldürme başına run-içi para (kim öldürürse öldürsün).</summary>
+        public int MoneyPerKill;
+
+        /// <summary>Hero'nun öldürdüğü düşman başına kalıcı hero puanı.</summary>
+        public int HeroPointPerKill;
+
+        /// <summary>Kulelerin öldürdüğü düşman başına kalıcı kule puanı.</summary>
+        public int TowerPointPerKill;
     }
 }

@@ -22,16 +22,22 @@ namespace SonDirenis.Kale.Authoring
         [Tooltip("Kart çekilişinin tohumu. Sabit tutmak tekrarlanabilir test sağlar.")]
         public uint RandomSeed = 1;
 
-        [Header("Başlangıç ekonomisi (run-içi)")]
-        [Min(0)] public int StartingHeroCurrency = 0;
-        [Min(0)] public int StartingTowerCurrency = 100;
+        [Header("Başlangıç parası (run-içi)")]
+        [Tooltip("Run başında elde olan para. Sadece kule satın almaya yarar.")]
+        [Min(0)] public int StartingMoney = 100;
 
         [Header("Öldürme ödülleri")]
-        [Tooltip("Hero'nun bizzat öldürdüğü düşman başına Hero Parası.")]
-        [Min(0)] public int HeroKillReward = 5;
+        [Tooltip("Öldürme başına para (kim öldürürse öldürsün).")]
+        [Min(0)] public int MoneyPerKill = 4;
 
-        [Tooltip("Kule kaynaklı öldürme başına Kule Parası.")]
-        [Min(0)] public int TowerKillReward = 3;
+        [Tooltip("Hero'nun öldürdüğü düşman başına KALICI hero puanı.")]
+        [Min(0)] public int HeroPointPerKill = 1;
+
+        [Tooltip("Kulelerin öldürdüğü düşman başına KALICI kule puanı.")]
+        [Min(0)] public int TowerPointPerKill = 1;
+
+        // NOT: Kalıcı puanların BAŞLANGIÇ değeri burada YOK ve olmamalı —
+        // onların kaynağı sahne değil, disk (MetaPersistenceSystem yükler).
     }
 
     public class WaveDirectorBaker : Baker<WaveDirectorAuthoring>
@@ -61,14 +67,14 @@ namespace SonDirenis.Kale.Authoring
 
             AddComponent(yonetici, new RunEconomy
             {
-                HeroCurrency = authoring.StartingHeroCurrency,
-                TowerCurrency = authoring.StartingTowerCurrency,
+                Money = authoring.StartingMoney,
             });
 
             AddComponent(yonetici, new RewardConfig
             {
-                HeroKillReward = authoring.HeroKillReward,
-                TowerKillReward = authoring.TowerKillReward,
+                MoneyPerKill = authoring.MoneyPerKill,
+                HeroPointPerKill = authoring.HeroPointPerKill,
+                TowerPointPerKill = authoring.TowerPointPerKill,
             });
 
             AddBuffer<OfferedCard>(yonetici);

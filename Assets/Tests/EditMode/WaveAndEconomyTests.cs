@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using SonDirenis.Kale;
 using SonDirenis.Kale.Systems;
+using SonDirenis.Core;
 using SonDirenis.Shared;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -19,12 +20,28 @@ namespace SonDirenis.Tests.EditMode
         private World _dunya;
         private EntityManager _em;
         private Entity _yonetici;
+        private InMemoryMetaSaveStore _depo;
+        private IMetaSaveStore _oncekiDepo;
 
         [SetUp]
         public void Kur()
         {
             _dunya = new World("DalgaTestDunyasi");
             _em = _dunya.EntityManager;
+
+            // Testler gerçek diske yazmasın.
+            _depo = new InMemoryMetaSaveStore();
+            _oncekiDepo = MetaSave.Store;
+            MetaSave.Store = _depo;
+
+            // MetaPersistenceSystem InitializationSystemGroup'ta yaşıyor. Elle kurulan
+            // bir World'de gruplar kendiliğinden dolmuyor, o yüzden burada açıkça
+            // ekleniyor ve Ilerlet() her karede üretimdeki sırayla (init -> simulation)
+            // ikisini de güncelliyor.
+            var baslangicGrubu = _dunya.GetOrCreateSystemManaged<InitializationSystemGroup>();
+            baslangicGrubu.AddSystemToUpdateList(
+                _dunya.GetOrCreateSystemManaged<MetaPersistenceSystem>());
+            baslangicGrubu.SortSystems();
 
             var grup = _dunya.GetOrCreateSystemManaged<SimulationSystemGroup>();
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<WavePhaseSystem>());
@@ -38,20 +55,24 @@ namespace SonDirenis.Tests.EditMode
         public void Yikim()
         {
             _dunya.Dispose();
+            MetaSave.Store = _oncekiDepo;
         }
 
         private void Ilerlet(int kare, float dt = 0.1f)
         {
+            var baslangicGrubu = _dunya.GetExistingSystemManaged<InitializationSystemGroup>();
             var grup = _dunya.GetExistingSystemManaged<SimulationSystemGroup>();
+
             for (int i = 0; i < kare; i++)
             {
                 _dunya.SetTime(new Unity.Core.TimeData(_dunya.Time.ElapsedTime + dt, dt));
+                baslangicGrubu.Update();
                 grup.Update();
             }
         }
 
         private Entity YoneticiOlustur(float dinlenmeSuresi = 2f, int kartAdedi = 3,
-                                       int kuleParasi = 100, int heroParasi = 0)
+                                       int para = 100)
         {
             _yonetici = _em.CreateEntity(
                 typeof(WaveState), typeof(WaveConfig), typeof(RunEconomy),
@@ -70,15 +91,12 @@ namespace SonDirenis.Tests.EditMode
                 RestDuration = dinlenmeSuresi,
                 CardsPerRest = kartAdedi,
             });
-            _em.SetComponentData(_yonetici, new RunEconomy
-            {
-                HeroCurrency = heroParasi,
-                TowerCurrency = kuleParasi,
-            });
+            _em.SetComponentData(_yonetici, new RunEconomy { Money = para });
             _em.SetComponentData(_yonetici, new RewardConfig
             {
-                HeroKillReward = 5,
-                TowerKillReward = 3,
+                MoneyPerKill = 4,
+                HeroPointPerKill = 1,
+                TowerPointPerKill = 1,
             });
             return _yonetici;
         }
@@ -125,6 +143,12 @@ namespace SonDirenis.Tests.EditMode
         private RunEconomy Ekonomi()
         {
             return _em.GetComponentData<RunEconomy>(_yonetici);
+        }
+
+        private MetaProgress Meta()
+        {
+            using var sorgu = _em.CreateEntityQuery(ComponentType.ReadOnly<MetaProgress>());
+            return sorgu.GetSingleton<MetaProgress>();
         }
 
         private void SatinAlmaIste(int kartIndeksi, Entity slot)
@@ -215,17 +239,17 @@ namespace SonDirenis.Tests.EditMode
         [Test]
         public void DinlenmeTurunda_KartSatinAlinipSlotaYerlestirilir()
         {
-            YoneticiOlustur(kuleParasi: 500);
+            YoneticiOlustur(para: 500);
             DinlenmeyeGec();
             Entity slot = SlotOlustur();
 
             var kart = _em.GetBuffer<OfferedCard>(_yonetici)[0];
-            int oncekiPara = Ekonomi().TowerCurrency;
+            int oncekiPara = Ekonomi().Money;
 
             SatinAlmaIste(0, slot);
             Ilerlet(1);
 
-            Assert.AreEqual(oncekiPara - kart.Cost, Ekonomi().TowerCurrency,
+            Assert.AreEqual(oncekiPara - kart.Cost, Ekonomi().Money,
                 "Kule Parası düşülmeliydi.");
 
             var slotDurumu = _em.GetComponentData<TowerSlot>(slot);
@@ -239,7 +263,7 @@ namespace SonDirenis.Tests.EditMode
         public void DalgaFazinda_SatinAlinamaz()
         {
             // Sadece "Kale Modu" yetmiyor — dalga sürerken de kapalı.
-            YoneticiOlustur(kuleParasi: 500);
+            YoneticiOlustur(para: 500);
             Entity slot = SlotOlustur();
 
             // Dalga fazında elle kart koy (normalde çıkmaz).
@@ -253,7 +277,7 @@ namespace SonDirenis.Tests.EditMode
             SatinAlmaIste(0, slot);
             Ilerlet(1);
 
-            Assert.AreEqual(500, Ekonomi().TowerCurrency, "Dalga fazında para harcanmamalı.");
+            Assert.AreEqual(500, Ekonomi().Money, "Dalga fazında para harcanmamalı.");
             Assert.IsFalse(_em.GetComponentData<TowerSlot>(slot).Occupied);
         }
 
@@ -261,7 +285,7 @@ namespace SonDirenis.Tests.EditMode
         public void HeroSahadayken_SatinAlinamaz()
         {
             // Sadece "Dinlenme Turu" da yetmiyor — Hero sahadayken kale yönetimi kilitli.
-            YoneticiOlustur(kuleParasi: 500);
+            YoneticiOlustur(para: 500);
             DinlenmeyeGec();
             Entity slot = SlotOlustur();
             SahadakiHeroOlustur();
@@ -269,7 +293,7 @@ namespace SonDirenis.Tests.EditMode
             SatinAlmaIste(0, slot);
             Ilerlet(1);
 
-            Assert.AreEqual(500, Ekonomi().TowerCurrency,
+            Assert.AreEqual(500, Ekonomi().Money,
                 "Hero sahadayken kule dikilememeli.");
             Assert.IsFalse(_em.GetComponentData<TowerSlot>(slot).Occupied);
         }
@@ -277,51 +301,51 @@ namespace SonDirenis.Tests.EditMode
         [Test]
         public void ParaYetmezse_SatinAlinamaz()
         {
-            YoneticiOlustur(kuleParasi: 10);
+            YoneticiOlustur(para: 10);
             DinlenmeyeGec();
             Entity slot = SlotOlustur();
 
             SatinAlmaIste(0, slot);
             Ilerlet(1);
 
-            Assert.AreEqual(10, Ekonomi().TowerCurrency, "Yetersiz parayla harcama olmamalı.");
+            Assert.AreEqual(10, Ekonomi().Money, "Yetersiz parayla harcama olmamalı.");
             Assert.IsFalse(_em.GetComponentData<TowerSlot>(slot).Occupied);
         }
 
         [Test]
         public void DoluSlota_YerlestirilemezVeParaHarcanmaz()
         {
-            YoneticiOlustur(kuleParasi: 500);
+            YoneticiOlustur(para: 500);
             DinlenmeyeGec();
             Entity slot = SlotOlustur();
 
             SatinAlmaIste(0, slot);
             Ilerlet(1);
-            int ilkAlimSonrasi = Ekonomi().TowerCurrency;
+            int ilkAlimSonrasi = Ekonomi().Money;
 
             SatinAlmaIste(1, slot);
             Ilerlet(1);
 
-            Assert.AreEqual(ilkAlimSonrasi, Ekonomi().TowerCurrency,
+            Assert.AreEqual(ilkAlimSonrasi, Ekonomi().Money,
                 "Dolu slota yerleştirme parayı harcamamalı.");
         }
 
         [Test]
         public void AyniKartIkiKezAlinamaz()
         {
-            YoneticiOlustur(kuleParasi: 500);
+            YoneticiOlustur(para: 500);
             DinlenmeyeGec();
             Entity slot1 = SlotOlustur();
             Entity slot2 = SlotOlustur();
 
             SatinAlmaIste(0, slot1);
             Ilerlet(1);
-            int ilkAlimSonrasi = Ekonomi().TowerCurrency;
+            int ilkAlimSonrasi = Ekonomi().Money;
 
             SatinAlmaIste(0, slot2);
             Ilerlet(1);
 
-            Assert.AreEqual(ilkAlimSonrasi, Ekonomi().TowerCurrency,
+            Assert.AreEqual(ilkAlimSonrasi, Ekonomi().Money,
                 "Satın alınmış kart tekrar kullanılamamalı.");
             Assert.IsFalse(_em.GetComponentData<TowerSlot>(slot2).Occupied);
         }
@@ -329,9 +353,9 @@ namespace SonDirenis.Tests.EditMode
         // --- Ekonomi ---
 
         [Test]
-        public void KuleninOldurduguDusman_KuleParasiVerir()
+        public void KuleninOldurduguDusman_ParaVeKulePuaniVerir()
         {
-            YoneticiOlustur(kuleParasi: 0);
+            YoneticiOlustur(para: 0);
             Entity dusman = DusmanOlustur();
 
             _em.GetBuffer<IncomingDamage>(dusman).Add(new IncomingDamage
@@ -343,15 +367,16 @@ namespace SonDirenis.Tests.EditMode
 
             Ilerlet(2);
 
-            Assert.AreEqual(3, Ekonomi().TowerCurrency, "Kule öldürmesi Kule Parası vermeli.");
-            Assert.AreEqual(0, Ekonomi().HeroCurrency);
+            Assert.AreEqual(4, Ekonomi().Money, "Her öldürme para vermeli.");
+            Assert.AreEqual(1, Meta().TowerSkillPoints, "Kule öldürmesi kule puanı vermeli.");
+            Assert.AreEqual(0, Meta().HeroSkillPoints, "Hero puanı verilmemeli.");
             Assert.IsFalse(_em.Exists(dusman), "Ölen düşman sahadan kaldırılmalı.");
         }
 
         [Test]
-        public void HeronunOldurduguDusman_HeroParasiVerir()
+        public void HeronunOldurduguDusman_ParaVeHeroPuaniVerir()
         {
-            YoneticiOlustur(kuleParasi: 0);
+            YoneticiOlustur(para: 0);
             Entity dusman = DusmanOlustur();
 
             _em.GetBuffer<IncomingDamage>(dusman).Add(new IncomingDamage
@@ -363,14 +388,37 @@ namespace SonDirenis.Tests.EditMode
 
             Ilerlet(2);
 
-            Assert.AreEqual(5, Ekonomi().HeroCurrency, "Hero öldürmesi Hero Parası vermeli.");
-            Assert.AreEqual(0, Ekonomi().TowerCurrency);
+            Assert.AreEqual(4, Ekonomi().Money,
+                "Para kim öldürürse öldürsün aynı — tek para birimi.");
+            Assert.AreEqual(1, Meta().HeroSkillPoints, "Hero öldürmesi hero puanı vermeli.");
+            Assert.AreEqual(0, Meta().TowerSkillPoints, "Kule puanı verilmemeli.");
+        }
+
+        [Test]
+        public void DusmanHasariKimseyePuanKazandirmaz()
+        {
+            // DamageSource.Enemy krediye sayılmamalı — düşmanın öldürdüğü şey ne hero
+            // puanı ne kule puanı üretmeli.
+            YoneticiOlustur(para: 0);
+            Entity dusman = DusmanOlustur();
+
+            _em.GetBuffer<IncomingDamage>(dusman).Add(new IncomingDamage
+            {
+                Amount = 50f,
+                Origin = Entity.Null,
+                Kind = DamageSource.Enemy,
+            });
+
+            Ilerlet(2);
+
+            Assert.AreEqual(0, Meta().HeroSkillPoints,
+                "Düşman kaynaklı ölüm hero puanı üretmemeli.");
         }
 
         [Test]
         public void OdulYalnizcaBirKezVerilir()
         {
-            YoneticiOlustur(kuleParasi: 0);
+            YoneticiOlustur(para: 0);
             Entity dusman = DusmanOlustur();
 
             _em.GetBuffer<IncomingDamage>(dusman).Add(new IncomingDamage
@@ -382,8 +430,83 @@ namespace SonDirenis.Tests.EditMode
 
             Ilerlet(10);
 
-            Assert.AreEqual(3, Ekonomi().TowerCurrency,
+            Assert.AreEqual(4, Ekonomi().Money,
                 "Ödül birikmemeli — ölen düşman despawn ediliyor.");
+            Assert.AreEqual(1, Meta().TowerSkillPoints);
+        }
+
+        // --- Kalıcılık ---
+
+        [Test]
+        public void KazanilanPuanDiskeYazilir()
+        {
+            YoneticiOlustur(para: 0);
+            Entity dusman = DusmanOlustur();
+
+            _em.GetBuffer<IncomingDamage>(dusman).Add(new IncomingDamage
+            {
+                Amount = 50f,
+                Origin = Entity.Null,
+                Kind = DamageSource.Hero,
+            });
+
+            Ilerlet(5);
+
+            Assert.AreEqual(1, _depo.Load().HeroSkillPoints,
+                "Kalıcı puan depoya yazılmalıydı.");
+        }
+
+        [Test]
+        public void HicbirSeyDegismezseDiskeYazilmaz()
+        {
+            // Her frame dosyaya yazmak kabul edilemez; yazma sadece değişiklikte olmalı.
+            YoneticiOlustur(para: 0);
+
+            Ilerlet(20);
+
+            Assert.AreEqual(0, _depo.SaveCount,
+                "Değişiklik yokken kayıt yazılmamalı.");
+        }
+
+        [Test]
+        public void CokluOldurmeTekYazmaYapar()
+        {
+            // Aynı frame'de on düşman ölürse on kez dosya açılmamalı.
+            YoneticiOlustur(para: 0);
+
+            for (int i = 0; i < 5; i++)
+            {
+                Entity dusman = DusmanOlustur();
+                _em.GetBuffer<IncomingDamage>(dusman).Add(new IncomingDamage
+                {
+                    Amount = 50f,
+                    Origin = Entity.Null,
+                    Kind = DamageSource.Tower,
+                });
+            }
+
+            Ilerlet(5);
+
+            Assert.AreEqual(5, Meta().TowerSkillPoints, "Beş öldürme beş puan vermeli.");
+            Assert.AreEqual(1, _depo.SaveCount,
+                "Beş öldürme tek kayıt yazması üretmeli.");
+        }
+
+        [Test]
+        public void OncekiRunPuanlariYuklenir()
+        {
+            // Kalıcılığın asıl anlamı: yeni bir dünya (yeni run) eski puanlarla açılmalı.
+            _depo.Save(new MetaSaveData { HeroSkillPoints = 7, TowerSkillPoints = 3 });
+
+            using var yeniDunya = new World("YeniRunDunyasi");
+            yeniDunya.GetOrCreateSystemManaged<MetaPersistenceSystem>();
+
+            using var sorgu = yeniDunya.EntityManager
+                                       .CreateEntityQuery(ComponentType.ReadOnly<MetaProgress>());
+            var ilerleme = sorgu.GetSingleton<MetaProgress>();
+
+            Assert.AreEqual(7, ilerleme.HeroSkillPoints, "Hero puanı diskten yüklenmeliydi.");
+            Assert.AreEqual(3, ilerleme.TowerSkillPoints, "Kule puanı diskten yüklenmeliydi.");
         }
     }
 }
