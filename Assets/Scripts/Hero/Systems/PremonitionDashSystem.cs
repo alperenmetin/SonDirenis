@@ -41,7 +41,7 @@ namespace SonDirenis.Hero.Systems
             foreach (var (girdi, ayar, durum, hero) in
                      SystemAPI.Query<RefRO<HeroInput>, RefRO<PremonitionDashConfig>,
                                      RefRW<PremonitionDashState>>()
-                              .WithAll<HeroTag>()
+                              .WithAll<HeroTag, HeroDeployedTag>()
                               .WithEntityAccess())
             {
                 if (durum.ValueRO.CooldownRemaining > 0f)

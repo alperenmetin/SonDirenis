@@ -51,7 +51,7 @@ namespace SonDirenis.Hero.Systems
             foreach (var (transform, girdi, ayar, durum) in
                      SystemAPI.Query<RefRO<LocalTransform>, RefRO<HeroInput>,
                                      RefRO<HeroComboConfig>, RefRW<HeroComboState>>()
-                              .WithAll<HeroTag>())
+                              .WithAll<HeroTag, HeroDeployedTag>())
             {
                 bool saldiriBasildi = girdi.ValueRO.AttackPressed;
 

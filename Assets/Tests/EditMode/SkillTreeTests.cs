@@ -478,9 +478,11 @@ namespace SonDirenis.Tests.EditMode
         private Entity HeroOlustur()
         {
             Entity hero = _em.CreateEntity(
-                typeof(HeroTag), typeof(HeroInput), typeof(HeroMovementConfig),
-                typeof(HeroComboConfig), typeof(HeroComboState),
+                typeof(HeroTag), typeof(HeroDeployedTag), typeof(HeroInput),
+                typeof(HeroMovementConfig), typeof(HeroComboConfig), typeof(HeroComboState),
                 typeof(Health), typeof(IncomingDamage), typeof(LocalTransform));
+
+            _em.SetComponentEnabled<HeroDeployedTag>(hero, true);
 
             _em.SetComponentData(hero, LocalTransform.FromPositionRotation(
                 float3.zero, quaternion.identity));

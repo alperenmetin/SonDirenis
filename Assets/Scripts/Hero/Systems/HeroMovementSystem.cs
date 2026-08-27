@@ -15,6 +15,9 @@ namespace SonDirenis.Hero.Systems
     /// işi ve henüz yok, dolayısıyla EditMode'da doğrulanamazdı. Gece planı bu durumda
     /// "IJobEntity tabanlı elle kontrolcüye geç ve raporla, saatlerce debug etme" diyor.
     ///
+    /// Sadece Hero SAHADAYKEN çalışır (HeroDeployedTag etkin). Kale Modu'nda oyuncu
+    /// kaleyi yönetiyor, Hero'yu değil — Docs/Mekanikler.md: "Hero Modu: Oyuncu = Hero".
+    ///
     /// Şu an: çarpışmasız, saf kinematik hareket. Zemin/duvar çarpışması prefab'lar
     /// authoring edilince <c>KinematicCharacterAspect</c>'e geçilerek eklenecek — bu
     /// sistemin girdi→istenen hız dönüşümü o zaman da aynen kullanılabilir.
@@ -42,7 +45,7 @@ namespace SonDirenis.Hero.Systems
             foreach (var (transform, girdi, ayar, hero) in
                      SystemAPI.Query<RefRW<LocalTransform>, RefRO<HeroInput>,
                                      RefRO<HeroMovementConfig>>()
-                              .WithAll<HeroTag>()
+                              .WithAll<HeroTag, HeroDeployedTag>()
                               .WithEntityAccess())
             {
                 float2 giris = girdi.ValueRO.Move;

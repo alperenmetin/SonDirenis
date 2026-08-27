@@ -17,8 +17,8 @@ namespace SonDirenis.Hero.Systems
     /// tuş eşlemesi/rebind gerektiğinde InputActions'a geçilir — o zaman değişen tek yer
     /// bu dosya olur.
     ///
-    /// VARSAYIM: klavye WASD + boşluk (sıçrama) + sol tık/J (saldırı), gamepad sol çubuk
-    /// + Güney/Batı tuşları. His testinde değişebilir.
+    /// VARSAYIM: klavye WASD + boşluk (sıçrama) + sol tık/J (saldırı) + Tab (mod
+    /// değiştir), gamepad sol çubuk + Güney/Batı + Select. His testinde değişebilir.
     /// </summary>
     [UpdateInGroup(typeof(InitializationSystemGroup))]
     public partial class HeroInputSystem : SystemBase
@@ -33,6 +33,7 @@ namespace SonDirenis.Hero.Systems
             float2 hareket = float2.zero;
             bool saldiri = false;
             bool sicrama = false;
+            bool modDegis = false;
 
             var klavye = Keyboard.current;
             if (klavye != null)
@@ -44,6 +45,7 @@ namespace SonDirenis.Hero.Systems
 
                 saldiri |= klavye.jKey.wasPressedThisFrame;
                 sicrama |= klavye.spaceKey.wasPressedThisFrame;
+                modDegis |= klavye.tabKey.wasPressedThisFrame;
             }
 
             var fare = Mouse.current;
@@ -63,6 +65,7 @@ namespace SonDirenis.Hero.Systems
 
                 saldiri |= kol.buttonWest.wasPressedThisFrame;
                 sicrama |= kol.buttonSouth.wasPressedThisFrame;
+                modDegis |= kol.selectButton.wasPressedThisFrame;
             }
 
             // Çapraz hareket hızlı olmasın.
@@ -76,6 +79,7 @@ namespace SonDirenis.Hero.Systems
                 girdi.ValueRW.Move = hareket;
                 girdi.ValueRW.AttackPressed = saldiri;
                 girdi.ValueRW.DashPressed = sicrama;
+                girdi.ValueRW.ToggleModePressed = modDegis;
             }
         }
     }

@@ -52,10 +52,13 @@ namespace SonDirenis.Tests.EditMode
         private Entity HeroOlustur(float sure = 1f, float bekleme = 5f, float hizCarpani = 2f)
         {
             _hero = _em.CreateEntity(
-                typeof(HeroTag), typeof(HeroInput), typeof(HeroMovementConfig),
+                typeof(HeroTag), typeof(HeroDeployedTag), typeof(HeroInput),
+                typeof(HeroMovementConfig),
                 typeof(PremonitionDashConfig), typeof(PremonitionDashState),
                 typeof(Invulnerable), typeof(Health), typeof(IncomingDamage),
                 typeof(LocalTransform));
+
+            _em.SetComponentEnabled<HeroDeployedTag>(_hero, true);
 
             _em.SetComponentData(_hero, LocalTransform.FromPositionRotation(
                 float3.zero, quaternion.identity));

@@ -62,9 +62,12 @@ namespace SonDirenis.Tests.EditMode
                                    float yariAci = 60f)
         {
             _hero = _em.CreateEntity(
-                typeof(HeroTag), typeof(HeroInput), typeof(HeroMovementConfig),
-                typeof(HeroComboConfig), typeof(HeroComboState),
+                typeof(HeroTag), typeof(HeroDeployedTag), typeof(HeroInput),
+                typeof(HeroMovementConfig), typeof(HeroComboConfig), typeof(HeroComboState),
                 typeof(Health), typeof(IncomingDamage), typeof(LocalTransform));
+
+            // Hero kontrolü sadece SAHADAYKEN açık (Kale Modu'nda kaleyi yönetiyorsun).
+            _em.SetComponentEnabled<HeroDeployedTag>(_hero, true);
 
             _em.SetComponentData(_hero, LocalTransform.FromPositionRotation(
                 float3.zero, quaternion.identity));

@@ -22,6 +22,9 @@ namespace SonDirenis.Hero
 
         /// <summary>Bu frame Önsezi Sıçraması'na basıldı mı.</summary>
         public bool DashPressed;
+
+        /// <summary>Bu frame mod değiştirme (sahaya in / geri çağır) basıldı mı.</summary>
+        public bool ToggleModePressed;
     }
 
     /// <summary>Hero hareket ayarları.</summary>
