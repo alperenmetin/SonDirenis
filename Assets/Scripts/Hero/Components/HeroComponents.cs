@@ -1,22 +1,12 @@
 using Unity.Entities;
 using Unity.Mathematics;
 
+// HeroTag ve HeroDeployedTag bilerek SonDirenis.Shared'da:
+// Kale tarafi (dusman hedefleme) onlari okumak zorunda ama Kale, Hero assembly'sine
+// referans veremez. Bkz. Shared/Components/HeroPresence.cs
+
 namespace SonDirenis.Hero
 {
-    /// <summary>Hero etiketi. Düşman hedefleme ve mod katmanı bunu okur.</summary>
-    public struct HeroTag : IComponentData
-    {
-    }
-
-    /// <summary>
-    /// Hero sahada mı? Docs/Mimari.md → "Mod Mimarisi": mod ayrı bir SystemGroup değil,
-    /// sistemlerin okuduğu bir bayrak. Enableable, çünkü Hero'nun geri çağrılması
-    /// entity'yi yok etmeden bu bayrağı kapatmak olmalı.
-    /// </summary>
-    public struct HeroDeployedTag : IComponentData, IEnableableComponent
-    {
-    }
-
     /// <summary>
     /// O frame'in girdisi. Yöneten sistem yönetilen (managed) <c>HeroInputSystem</c>;
     /// hareket/kombo sistemleri bunu okuyup saf/Burst kalabiliyor

@@ -42,6 +42,15 @@ namespace SonDirenis.Kale.Systems
                     continue;
                 }
 
+                // Ok prefab'ı atanmamışsa sessizce atla. Instantiate(Entity.Null)
+                // istisna atıp bütün simülasyonu düşürürdü; Inspector'da prefab
+                // atamayı unutmak tek bir kulenin ateş etmemesine mal olmalı, oyunun
+                // çökmesine değil. Baker bake sırasında ayrıca uyarı basıyor.
+                if (spawner.ValueRO.Prefab == Entity.Null)
+                {
+                    continue;
+                }
+
                 Entity hedef = target.ValueRO.Value;
 
                 // Hedef aynı frame içinde ölmüş/yok olmuş olabilir — kilitlenilmiş

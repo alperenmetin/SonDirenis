@@ -52,6 +52,15 @@ namespace SonDirenis.Kale.Authoring
         {
             Entity kule = GetEntity(TransformUsageFlags.Dynamic);
 
+            if (authoring.ArrowPrefab == null)
+            {
+                // Çalışma anında sessizce ateş etmemektense burada söylensin —
+                // Inspector'da unutulması çok kolay bir alan.
+                Debug.LogWarning(
+                    $"[{authoring.name}] ArcherTowerAuthoring.ArrowPrefab atanmamış; " +
+                    "bu kule ok üretmeyecek.", authoring);
+            }
+
             AddComponent(kule, new ArcherTowerConfig
             {
                 UnitCount = authoring.UnitCount,
