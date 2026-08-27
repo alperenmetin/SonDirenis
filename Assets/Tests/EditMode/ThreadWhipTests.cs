@@ -24,6 +24,9 @@ namespace SonDirenis.Tests.EditMode
             _em = _dunya.EntityManager;
 
             var grup = _dunya.GetOrCreateSystemManaged<SimulationSystemGroup>();
+            // Hedefleme artık uzamsal ızgaraya dayanıyor; ızgara sistemi olmadan
+            // hiçbir kule hedef bulamaz.
+            grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<EnemySpatialGridSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<TowerTargetingSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<ThreadWhipLashSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<ThreadWhipSweepSystem>());

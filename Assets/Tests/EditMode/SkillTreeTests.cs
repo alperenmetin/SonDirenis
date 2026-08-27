@@ -52,6 +52,9 @@ namespace SonDirenis.Tests.EditMode
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<SkillPurchaseSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<SkillModifierAggregateSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<ArcherTowerSpawnSystem>());
+            // Hedefleme artık uzamsal ızgaraya dayanıyor; ızgara sistemi olmadan
+            // hiçbir kule hedef bulamaz.
+            grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<EnemySpatialGridSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<TowerTargetingSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<HeroMovementSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<HeroComboSystem>());

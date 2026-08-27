@@ -30,6 +30,9 @@ namespace SonDirenis.Tests.EditMode
             var grup = _dunya.GetOrCreateSystemManaged<SimulationSystemGroup>();
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<EchoPulseEmitSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<EchoPulseSweepSystem>());
+            // Hedefleme artık uzamsal ızgaraya dayanıyor; ızgara sistemi olmadan
+            // hiçbir kule hedef bulamaz.
+            grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<EnemySpatialGridSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<TowerTargetingSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<StatusExpirySystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<DamageResolveSystem>());

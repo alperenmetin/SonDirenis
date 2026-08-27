@@ -30,6 +30,9 @@ namespace SonDirenis.Tests.EditMode
             var grup = _dunya.GetOrCreateSystemManaged<SimulationSystemGroup>();
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<EnemyTargetingSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<ArcherTowerSpawnSystem>());
+            // Hedefleme artık uzamsal ızgaraya dayanıyor; ızgara sistemi olmadan
+            // hiçbir kule hedef bulamaz.
+            grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<EnemySpatialGridSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<TowerTargetingSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<ArcherUnitFireSystem>());
             grup.AddSystemToUpdateList(_dunya.GetOrCreateSystem<ArrowFlightSystem>());
