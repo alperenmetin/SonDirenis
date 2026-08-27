@@ -20,3 +20,6 @@
 *.asmdef text
 *.json text
 *.md text
+
+# Kabuk betikleri her zaman LF (CRLF Git Bash/sh betiğini bozar)
+*.sh text eol=lf
