@@ -3,7 +3,7 @@
 Bu dosya projenin güncel durumu. İki tur çalışma var: gece planındaki 10 görev, ve
 Tosbaga'nın revizyonundan sonraki ikinci tur.
 
-**Son durum: 131 EditMode testi, 131'i geçiyor, 0 derleme hatası.**
+**Son durum: 158 EditMode testi, 158'i geçiyor, 0 derleme hatası.**
 
 ```powershell
 powershell -File Tools\dogrula.ps1
@@ -36,6 +36,16 @@ powershell -File Tools\dogrula.ps1
 | **Düşmanların tamamı** (kolidor hareketi, saldırı, dalga spawn'ı) | `763c54a` |
 | **Skill ağaçları** (hero + kule, kalıcı puanlarla) | `17bce10` |
 | Run bitişi (permadeath) + kule dikme + doküman revizyonu | `0e6667e` |
+
+## Tur 3 — Kamera, mod geçişi, performans
+
+| Konu | Commit |
+|---|---|
+| **Kamera** (top-down ⟷ 3. şahıs, yumuşak geçiş) + **mod geçişi** | `583088e` |
+| **Uzamsal ızgara** — 100+ düşman hedefleme riski kapatıldı | `414d4f1` |
+
+**Ölçüm:** 300 düşman × 60 kule → hedefleme kare başına **0,31 ms**
+(kaba tarama bu ölçekte frame başına 18.000 mesafe hesabı demekti).
 
 ---
 
@@ -77,6 +87,9 @@ Prefab/SubScene authoring Editor işi.
 - [ ] **Skill ağacı**: sahnede TEK `SkillTreeAuthoring`. Düğümleri Inspector'dan gir.
       **Düğüm id'leri kalıcı kayda yazılıyor — yayınlanmış bir id'yi değiştirme.**
 - [ ] Birkaç **`TowerSlotAuthoring`** slot.
+- [ ] **Kamera**: sahnede MainCamera etiketli normal bir kamera + TEK bir
+      `CameraRigAuthoring`. Kameranın kendisine bileşen eklemeye gerek yok, sistem
+      `Camera.main`'i sürüyor.
 
 ### 2. Hissi test etmen gerekenler (otomatik test yakalayamaz)
 
@@ -87,8 +100,10 @@ Prefab/SubScene authoring Editor işi.
 - [ ] **Yankı dalgası hızı** (8 m/s) ve yeni **hasarı** (12) — kule artık ATTACK+SUP,
       çok mu güçlü oldu?
 - [ ] **Düşman hızı/saldırı hızı** — baskı hissi doğru mu?
-- [ ] **Girdi:** WASD + J/sol tık (saldırı) + boşluk (sıçrama); gamepad sol çubuk +
-      Batı/Güney.
+- [ ] **Girdi:** WASD + J/sol tık (saldırı) + boşluk (sıçrama) + **Tab (mod değiştir)**;
+      gamepad sol çubuk + Batı/Güney + Select.
+- [ ] **Kamera açıları ve geçiş hızı** — `CameraRigAuthoring`'deki ofsetler/açılar
+      tamamen tahmin. Mod geçişi ne kadar hızlı olmalı?
 
 ---
 
@@ -96,14 +111,13 @@ Prefab/SubScene authoring Editor işi.
 
 | Konu | Durum |
 |---|---|
-| **Kamera** | YOK. Ne top-down ne 3. şahıs. En büyük eksik. |
 | **UI** | YOK. Kart satın alma ve skill açma birer istek kuyruğu olarak duruyor; UI onları doldurmalı. |
 | **Animasyon / görsel geri bildirim** | YOK. Telegraf göstergesi, vuruş efekti, ses — hiçbiri. |
 | **Unity Physics collider'ları** | Ok/kırbaç/patlama teması mesafe hesabıyla. Işkalanabilirlik korunuyor ama gerçek collider değil. |
 | **Hero karakter kontrolcüsü** | Çarpışmasız kinematik. Zemin/duvar yok. |
 | **Aynı-okul bonusu** | Tasarımda TBD, kodda yok. |
 | **Denge** | Tüm sayılar placeholder, hiçbir dengeleme yapılmadı. |
-| **Performans stres testi** | Yapılmadı. Hedefleme hâlâ kaba `O(kule × düşman)`. |
+| **Performans** | Hedefleme ızgaraya geçti ve ölçüldü. Ok teması, kırbaç, dalga ve hero vuruşu HÂLÂ kaba tarama yapıyor — sıradaki optimizasyon adayları. |
 
 ---
 
@@ -140,10 +154,16 @@ Ayna proje `.meta` dosyalarını orada üretiyor; yeni dosya ekleyince geri kopy
 
 ## Sıradaki iş için önerim
 
-1. **Sahne/prefab kurulumu** (yukarıdaki liste) — kodun hiçbiri görünmeden ilerlemek riskli.
-   Bu tamamlandığında oyun döngüsü fiilen kapanıyor: düşman doğuyor, yürüyor, kuleler
-   vuruyor, ölen düşman para+puan veriyor, dalga bitince kart çıkıyor, kule dikiliyor.
-2. **Kamera** — oynanabilirliğin önündeki tek yapısal engel.
-3. **Performans stres testi (100+ düşman).** Mekanikler.md "en büyük teknik risk, gün 1'de"
-   diyor ve haklı. Hedefleme kaba tarama, `TODO(performans)` işaretli.
-4. UI (kart seçimi + skill ağacı ekranı).
+**Artık asıl darboğaz Editor tarafında.** Kod tarafında oyun döngüsünün tamamı yazılı ve
+test edilmiş durumda; eksiklerin çoğu (sahne, prefab, UI, animasyon, ses, collider)
+Unity'de elle yapılmayı bekliyor.
+
+1. **Sahne/prefab kurulumu** (yukarıdaki liste). Bu bitince döngü fiilen kapanıyor:
+   düşman doğuyor → kolidorda yürüyor → kuleler vuruyor → ölen düşman para+puan veriyor →
+   dalga bitince kart çıkıyor → kule dikiliyor → Tab ile Hero sahaya iniyor → düşmanlar
+   ona yöneliyor → ölürse run bitiyor ama puanlar kalıyor.
+2. **Play-mode his testi** — yukarıdaki liste. Bu aşamada en değerli iş bu; otomatik test
+   hiçbirini yakalayamaz.
+3. **UI** (kart seçimi + skill ağacı ekranı). İkisi de birer istek kuyruğu olarak hazır
+   bekliyor, UI sadece kuyruğa yazacak.
+4. Kalan optimizasyon: ok teması, kırbaç, dalga ve hero vuruşu da ızgaraya geçirilebilir.
