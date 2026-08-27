@@ -52,7 +52,7 @@ component'ine hiç gerek yok.
 ## Ana Kule (sabit yapı) — Okçu Alt Sistemi
 
 Ana Kule'nin kendi okçuları var (Mete Han'da 3 bağımsız birim, her biri kendi hedefini
-seçer/ateş eder — Kule Parası ile 1→2→3 yükseltilebilir). **Bu, ayrı bir "5. kule" değil** —
+seçer/ateş eder — para ile 1→2→3 yükseltilebilir). **Bu, ayrı bir "5. kule" değil** —
 aşağıdaki Gerilim Okçuları ile AYNI alt sistemi kullanıyor (bağımsız birim + gerçek ok +
 object pooling), sadece stat farkı var. Yani kod tarafında tek bir `ArcherUnit` sistemi, iki
 farklı veri konfigürasyonuyla (Ana Kule: çok ama sıradan / Gerilim Okçuları: az ama güçlü-hızlı)
@@ -64,7 +64,7 @@ kullanılıyor.
 > saf SUP'tu ("hasar vermez" ayrıca vurgulanmıştı); şimdi yavaşlatma ve açığa çıkarmanın
 > ÜSTÜNE hasar da ekleniyor. Aşağıdaki tablo bu revizyonu yansıtıyor.
 
-Kale Parası ile lane üzerine konan, Dinlenme Turu'ndaki kartlardan satın alınan ayrı yapılar.
+Para ile lane üzerine konan, Dinlenme Turu'ndaki kartlardan satın alınan ayrı yapılar.
 
 | Kule | Okul | Tip | Mekanik |
 |---|---|---|---|
@@ -90,24 +90,36 @@ friendly fire olur mu? Varsayım: hayır, oklar Hero'yu görmezden gelir (deği�
   için multi-target şart).
 - **Özel yetenek — Önsezi Sıçraması:** Kısa süreli (1-2 sn) aktif pencere, bu süre boyunca
   hızlanır + gelen saldırılardan otomatik kaçınır (i-frame). Cooldown'lu. **Permadeath riskini
-  yönetmenin ana aracı** — "acil durum" paniği butonu. Hero Parası ile geliştirilebilir (süre
+  yönetmenin ana aracı** — "acil durum" paniği butonu. Hero Puanı ile geliştirilebilir (süre
   uzatma, cooldown azaltma).
 - **[GRAY-BOX SONRASI] Ses Dalgası:** Yankı Kulesi'ne benzer bir hero yeteneği —
   çekirdek kombo+kaçış döngüsü kanıtlanmadan eklenmiyor (kit şişkinliği riski).
 
-## Ekonomi — İki Para Birimi (run-içi)
+## Ekonomi — Tek Para + İki Kalıcı Puan
 
-- **Hero Parası:** Hero'yu geliştirmek (seviye/yetenek) ve yeni hero açmak için. **Hero
-  ölürse bu para kaybolur** — riskli oynamanın bedeli.
-- **Kule Parası:** kule inşa/yükseltme için. Ölümden etkilenip etkilenmediği **TBD**.
-- Kazanım kaynağı **TBD** (placeholder varsayım: Hero'nun kendi öldürdükleri → Hero Parası,
-  genel öldürmeler → Kule Parası).
+> **REVİZYON (28 Ağustos 2026, Tosbaga):** Önceki "iki para birimi, ikisi de run-içi"
+> modeli kaldırıldı. Yeni model üç kaynaklı ve sınır farklı yerde: para run-içi, puanlar
+> kalıcı.
+
+| Kaynak | Ömür | Nereden gelir | Nereye harcanır |
+|---|---|---|---|
+| **Para** | Run-içi (run bitince kaybolur) | Her öldürme (kim öldürürse öldürsün) | **Sadece kule satın alma** |
+| **Hero Puanı** | **Kalıcı** (run'lar arası birikir) | Hero'nun bizzat öldürdükleri | Hero skill ağacı |
+| **Kule Puanı** | **Kalıcı** (run'lar arası birikir) | Kulelerin öldürdükleri | Kule skill ağacı |
+
+- **Hero ölse bile puanlar kaybolmuyor.** "Hero düşerse direniş de düşer" run için geçerli;
+  oyuncunun o run'da kazandığı kalıcı ilerleme bir sonraki run'a taşınıyor. Roguelite
+  ilerleme hissi buradan geliyor.
+- **Puanlar birbirine dönüştürülemez** — hero puanı kule ağacında harcanamıyor ve tersi.
+  İki ayrı ilerleme hattı olmasının bütün anlamı bu.
+- Düşman kaynaklı ölümler hiç puan üretmiyor.
+- Miktarlar **TODO(denge)**, hepsi placeholder.
 
 ## Dalga & Dinlenme Yapısı
 
 - **Dalga Fazı:** düşmanlar gelir, gerçek zamanlı baskı.
 - **Dinlenme Turu:** dalga bitince başlar, düşman/baskı yok. **HER dalgadan sonra garantili**
-  3-4 rastgele kule kartı çıkar, Kule Parası ile satın alınır, oyuncu boş slota kendi yerleştirir
+  3-4 rastgele kule kartı çıkar, para ile satın alınır, oyuncu boş slota kendi yerleştirir
   (istenilen kule doğrudan seçilemez, sadece gelen kartlardan). Sonraki dalga muhtemelen daha zor.
 
 *Mimari karşılığı:* Kule inşa/build UI'ı sadece `KaleModu AND DinlenmeTuru` iken açık olmalı —
@@ -135,13 +147,15 @@ kod tarafı henüz [[03-Projeler/Son-Direnis-Mimari|Mimari]]'deki iskelet aşama
 ## Netleştirilecekler (mekanik tarafı, bloklamıyor)
 
 - [ ] Aynı-okul avantajı somut olarak ne (hasar/menzil bonusu mu, sinerji mi)?
-- [ ] Para kazanım kaynağı ve miktarları (öldürme başına mı, dalga başına mı)?
-- [ ] Kule Parası Hero ölümünden etkileniyor mu?
-- [ ] Hero öldüğünde meta ilerleme (açılan hero'lar, kalıcı yükseltmeler) korunuyor mu, yoksa
-      tamamen mi sıfırlanıyor? (Bu, run-içi ekonomi ile kalıcı meta-ilerleme arasındaki sınırı
-      belirliyor — [[03-Projeler/Son-Direnis-Mimari|Mimari]]'deki "kalıcı vs run-içi veri"
-      ayrımı bu cevaba bağlı, henüz kesinleşmedi.)
-- [ ] Hero kendi kulesinin ok hattına girerse friendly fire var mı?
+- [x] ~~Para kazanım kaynağı~~ → çözüldü (28 Ağustos): her öldürme para veriyor.
+- [x] ~~Kule Parası ölümden etkileniyor mu~~ → soru geçersiz, tek para var ve run-içi.
+- [x] ~~Hero öldüğünde meta ilerleme korunuyor mu~~ → **korunuyor.** İki puan da kalıcı,
+      run bitişinde diske yazılıyor. Run-içi/kalıcı sınırı artık net: para run-içi,
+      puanlar kalıcı.
+- [x] ~~Hero kendi kulesinin ok hattına girerse friendly fire~~ → **yok.** Kodda
+      `ImmuneToTowerDamage` ile uygulandı, uçtan uca test edildi.
+- [ ] Denge: tüm sayılar hâlâ placeholder (kart maliyetleri, ödül miktarları, kombo
+      zamanlamaları, sıçrama penceresi, telegraf süresi).
 
 ## Sonraki Kilometre Taşları (jam baskısı olmadan referans)
 

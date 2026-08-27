@@ -41,6 +41,12 @@ namespace SonDirenis.Kale.Authoring
         [Tooltip("Spawn noktası etrafındaki saçılma yarıçapı — üst üste doğmasınlar.")]
         [Min(0f)] public float SpawnScatter = 1.5f;
 
+        [Header("Kule prefab'ları (kart tipinden kuleye eşleme)")]
+        public GameObject ArcherTowerPrefab;
+        public GameObject EchoTowerPrefab;
+        public GameObject WhipTowerPrefab;
+        public GameObject FlameTowerPrefab;
+
         [Header("Başlangıç parası (run-içi)")]
         [Tooltip("Run başında elde olan para. Sadece kule satın almaya yarar.")]
         [Min(0)] public int StartingMoney = 100;
@@ -113,6 +119,14 @@ namespace SonDirenis.Kale.Authoring
                     $"[{authoring.name}] EnemyPrefab atanmamış; hiç düşman doğmayacak " +
                     "ve dalga hiç bitmeyecek.", authoring);
             }
+
+            AddComponent(yonetici, new TowerPrefabSet
+            {
+                Archer = GetEntity(authoring.ArcherTowerPrefab, TransformUsageFlags.Dynamic),
+                Echo = GetEntity(authoring.EchoTowerPrefab, TransformUsageFlags.Dynamic),
+                Whip = GetEntity(authoring.WhipTowerPrefab, TransformUsageFlags.Dynamic),
+                Flame = GetEntity(authoring.FlameTowerPrefab, TransformUsageFlags.Dynamic),
+            });
 
             AddBuffer<OfferedCard>(yonetici);
             AddBuffer<PurchaseCardRequest>(yonetici);
