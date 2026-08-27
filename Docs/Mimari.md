@@ -103,11 +103,19 @@ değiştirebilir, her seferinde Codex'e gerek kalmaz.
 - **Unity Physics** (DOTS-native) kullan, klasik Rigidbody/PhysX değil — Kale (mermi/alan
   çarpışmaları) ve Hero (karakter çarpışması) aynı fizik dünyasında tutarlı çalışsın.
 - **Hero karakter kontrolcüsü için `com.unity.charactercontroller` paketi** başlangıç noktası
-  ([resmi dokümantasyon](https://docs.unity3d.com/Packages/com.unity.charactercontroller@1.0/manual/index.html))
-  — ama paket hâlâ **deneysel** (1.0.0-exp.22). *Risk:* API kararsız olabilir, Unity 6.3 ile
-  uyumluluk garantisi yok. *Yedek plan:* Paket sorun çıkarırsa `IJobEntity` tabanlı elle
-  yazılmış bir karakter kontrolcüsüne (Unity Physics `CharacterControllerJob` örneklerine
-  dayalı) geç — bu ekstra iş, ama tam ECS kararının bilinen bedeli.
+  ([resmi dokümantasyon](https://docs.unity3d.com/Packages/com.unity.charactercontroller@1.0/manual/index.html)).
+
+  **GÜNCELLEME (27 Ağustos 2026):** Bu bölümün "paket hâlâ deneysel (1.0.0-exp.22), API
+  kararsız olabilir" notu **artık geçerli değil**. Kurulu sürüm **1.4.5** — kararlı sürüm
+  hattında, Unity 2022.3+ destekliyor (bu proje 6.3). Yani "deneysel paket riski"
+  düşünüldüğünden küçük.
+
+  *Gerçek engel başka çıktı:* paket, Unity Physics dünyası + collider'lı prefab authoring
+  gerektiriyor; ikisi de Editor işi. O yüzden ilk Hero prototipi `IJobEntity` tabanlı elle
+  yazılmış, çarpışmasız kinematik bir kontrolcüyle yapıldı (`HeroMovementSystem`) —
+  EditMode'da doğrulanabilir olsun diye. Girdi→istenen hız dönüşümü,
+  `KinematicCharacterAspect`'e geçilirken aynen kullanılabilir; değişecek olan sadece
+  hareketin fiziğe uygulanma biçimi.
 
 ## Doğrulama Hattı
 
