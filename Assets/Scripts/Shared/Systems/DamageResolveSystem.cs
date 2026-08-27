@@ -40,6 +40,16 @@ namespace SonDirenis.Shared
                     continue;
                 }
 
+                // Dokunulmazlık penceresi (Önsezi Sıçraması): hasar HİÇ uygulanmaz.
+                // Buffer yine de temizlenir, yoksa pencere kapanınca birikmiş hasar
+                // topluca inerdi — i-frame'in bütün anlamı kaçmak, ertelemek değil.
+                if (SystemAPI.HasComponent<Invulnerable>(entity) &&
+                    SystemAPI.IsComponentEnabled<Invulnerable>(entity))
+                {
+                    damages.Clear();
+                    continue;
+                }
+
                 bool kuleHasarinaBagisik = SystemAPI.HasComponent<ImmuneToTowerDamage>(entity);
 
                 float toplam = 0f;

@@ -36,4 +36,16 @@ namespace SonDirenis.Shared
     {
         public float Remaining;
     }
+
+    /// <summary>
+    /// Dokunulmazlık penceresi (i-frame). ETKİN olduğu sürece
+    /// <see cref="DamageResolveSystem"/> gelen hasarı HİÇ uygulamaz ve buffer'ı temizler.
+    ///
+    /// Hero'nun Önsezi Sıçraması bunu açıp kapatır. Enableable seçilmesi bilinçli:
+    /// pencere saniyede birkaç kez açılıp kapanabilir, her seferinde yapısal değişiklik
+    /// (arketip değişimi) yapmak israf olurdu.
+    /// </summary>
+    public struct Invulnerable : IComponentData, IEnableableComponent
+    {
+    }
 }

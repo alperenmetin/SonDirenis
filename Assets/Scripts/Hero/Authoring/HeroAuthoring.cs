@@ -43,6 +43,16 @@ namespace SonDirenis.Hero.Authoring
         [Tooltip("Son vuruşun hasar çarpanı — bitiriciyi ödüllendirir.")]
         [Min(1f)] public float FinisherMultiplier = 1.8f;
 
+        [Header("Önsezi Sıçraması")]
+        [Tooltip("Aktif pencere süresi (saniye). Mekanikler.md: 1-2 sn.")]
+        [Min(0.05f)] public float DashDuration = 1.2f;
+
+        [Tooltip("Bekleme süresi (saniye). Pencere BAŞLADIĞI anda işlemeye başlar.")]
+        [Min(0f)] public float DashCooldown = 6f;
+
+        [Tooltip("Pencere boyunca hız çarpanı.")]
+        [Min(1f)] public float DashSpeedMultiplier = 2.2f;
+
         [Header("Başlangıç durumu")]
         [Tooltip("Hero oyuna sahada mı başlasın? Varsayılan Kale Modu olduğu için hayır.")]
         public bool StartDeployed = false;
@@ -83,6 +93,18 @@ namespace SonDirenis.Hero.Authoring
                 Max = authoring.MaxHealth,
             });
             AddBuffer<IncomingDamage>(hero);
+
+            AddComponent(hero, new PremonitionDashConfig
+            {
+                Duration = authoring.DashDuration,
+                Cooldown = authoring.DashCooldown,
+                SpeedMultiplier = authoring.DashSpeedMultiplier,
+            });
+            AddComponent(hero, new PremonitionDashState());
+
+            // Dokunulmazlık penceresi kapalı başlar; Önsezi Sıçraması açıp kapatır.
+            AddComponent<Invulnerable>(hero);
+            SetComponentEnabled<Invulnerable>(hero, false);
 
             // Kendi kulelerinin ateşi Hero'ya işlemez (Docs/Mimari.md → Mod Mimarisi).
             AddComponent<ImmuneToTowerDamage>(hero);

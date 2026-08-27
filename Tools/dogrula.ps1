@@ -57,7 +57,9 @@ if (-not (Test-Path $sonuc)) {
     exit 3
 }
 
-$xml = [xml](Get-Content $sonuc)
+# -Raw -Encoding UTF8 sart: PS 5.1 varsayilan olarak ANSI okur, Turkce karakterli
+# test mesajlari bozuk gorunur.
+$xml = [xml](Get-Content $sonuc -Raw -Encoding UTF8)
 $r = $xml.'test-run'
 "SONUC: {0} | toplam={1} gecti={2} kaldi={3} atlandi={4} sure={5}s" -f `
     $r.result, $r.total, $r.passed, $r.failed, $r.skipped, $r.duration

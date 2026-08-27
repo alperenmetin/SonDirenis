@@ -63,6 +63,16 @@ namespace SonDirenis.Hero.Systems
                     hiz *= ayar.ValueRO.AttackMoveMultiplier;
                 }
 
+                // Önsezi Sıçraması penceresi: hızlanma. Saldırı kısıtlamasından SONRA
+                // uygulanıyor ki sıçrama vuruş ortasında da kaçış aracı olarak işe yarasın —
+                // "acil durum butonu" ancak böyle gerçek bir kaçış olur.
+                if (SystemAPI.HasComponent<PremonitionDashConfig>(hero) &&
+                    SystemAPI.HasComponent<PremonitionDashState>(hero) &&
+                    SystemAPI.GetComponent<PremonitionDashState>(hero).ActiveRemaining > 0f)
+                {
+                    hiz *= SystemAPI.GetComponent<PremonitionDashConfig>(hero).SpeedMultiplier;
+                }
+
                 // Yankı Kulesi vb. yavaşlatmaları Hero'ya da işler.
                 if (SystemAPI.HasComponent<Slowed>(hero))
                 {
