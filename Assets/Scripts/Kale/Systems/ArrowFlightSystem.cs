@@ -31,9 +31,11 @@ namespace SonDirenis.Kale.Systems
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
+            // Gizli düşmanlar hedeflenemediği gibi oklara da isabet etmez — ok içinden
+            // geçer. Hedefleme sorgusuyla tutarlı olsun diye aynı filtre.
             _dusmanSorgusu = SystemAPI.QueryBuilder()
                                       .WithAll<EnemyTag, LocalTransform>()
-                                      .WithNone<DeadTag>()
+                                      .WithNone<DeadTag, HiddenTag>()
                                       .Build();
 
             state.RequireForUpdate<Arrow>();

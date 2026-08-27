@@ -22,9 +22,13 @@ namespace SonDirenis.Kale.Systems
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
+            // HiddenTag enableable: WithNone hem "component yok" hem "component devre dışı"
+            // durumunu yakalar. Yani Yankı Kulesi bir düşmanı açığa çıkarınca (etiket devre
+            // dışı bırakılınca) düşman kendiliğinden hedeflenebilir hale gelir — hedefleme
+            // sisteminde gizlilik için ayrı bir dallanma yok.
             _dusmanSorgusu = SystemAPI.QueryBuilder()
                                       .WithAll<EnemyTag, LocalTransform>()
-                                      .WithNone<DeadTag>()
+                                      .WithNone<DeadTag, HiddenTag>()
                                       .Build();
 
             state.RequireForUpdate<TowerTarget>();
