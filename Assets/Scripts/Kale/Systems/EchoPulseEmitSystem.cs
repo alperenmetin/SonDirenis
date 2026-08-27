@@ -50,6 +50,7 @@ namespace SonDirenis.Kale.Systems
                     Radius = 0f,
                     PreviousRadius = 0f,
                     MaxRadius = config.ValueRO.MaxRadius,
+                    Damage = config.ValueRO.Damage,
                     ExpandSpeed = config.ValueRO.ExpandSpeed,
                     SlowFactor = config.ValueRO.SlowFactor,
                     SlowDuration = config.ValueRO.SlowDuration,

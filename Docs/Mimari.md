@@ -223,9 +223,12 @@ sistemi:
   (tek kod, iki farklı `ArcherUnitConfig`: Ana Kule = çok/sıradan, Gerilim Okçuları =
   az/güçlü-hızlı). Bağımsız birim başına gerçek ok (Unity Physics yörünge/çarpışma), iniş
   noktasındaki düşmana hasar. Object pool'dan alınır, ok isabet/menzil dışı kalınca pool'a döner.
-- `EchoPulseSystem` — Yankı Kulesi (SUP tipi). Genişleyen halkasal alan, temas ettiği tüm
-  düşmanlara yavaşlatma + gizli düşmanı açığa çıkarma uygular. **Hasar VERMEZ** — bu önemli,
-  ilk taslakta yanlış yazılmıştı.
+- `EchoPulseSystem` — Yankı Kulesi (**ATTACK + SUP**). Genişleyen halkasal alan, ön kenarının
+  temas ettiği tüm düşmanlara **hasar** + yavaşlatma + gizli düşmanı açığa çıkarma uygular.
+  *Bu satırın geçmişi:* ilk taslak "hasar verir" diyordu, düzeltilip "hasar VERMEZ" yapıldı,
+  sonra 28 Ağustos 2026'da Tosbaga tasarımı revize edip hasarı geri getirdi. Şu anki doğru
+  hâli: hasar VAR, destek etkileri de duruyor. Kodda `EchoPulseConfig.Damage = 0` bırakmak
+  kuleyi tekrar saf SUP yapar — o yol test edilmiş durumda.
 - `ThreadWhipSystem` — İplik Kırbacı (ATTACK tipi). Kısa menzilli değil — hızlı uzayıp geri
   çekilen, GERÇEK bir hat/collider. Boyunca temas ettiği HER düşmana hasar (multi-hit çizgi
   sorgusu, tek hedef değil).

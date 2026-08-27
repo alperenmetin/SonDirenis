@@ -77,8 +77,8 @@ namespace SonDirenis.Kale.Systems
                     ecb.AppendToBuffer(dusmanlar[i], new IncomingDamage
                     {
                         Amount = telegraf.ValueRO.Damage,
-                        Source = telegraf.ValueRO.Source,
-                        FromTower = true,
+                        Origin = telegraf.ValueRO.Source,
+                        Kind = DamageSource.Tower,
                     });
                 }
 

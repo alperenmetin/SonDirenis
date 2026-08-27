@@ -199,8 +199,8 @@ namespace SonDirenis.Tests.EditMode
             _em.SetComponentData(hero, new Health { Current = 100f, Max = 100f });
 
             var buffer = _em.GetBuffer<IncomingDamage>(hero);
-            buffer.Add(new IncomingDamage { Amount = 40f, Source = Entity.Null, FromTower = true });
-            buffer.Add(new IncomingDamage { Amount = 15f, Source = Entity.Null, FromTower = false });
+            buffer.Add(new IncomingDamage { Amount = 40f, Origin = Entity.Null, Kind = DamageSource.Tower });
+            buffer.Add(new IncomingDamage { Amount = 15f, Origin = Entity.Null, Kind = DamageSource.Hero });
 
             Ilerlet(1);
 
@@ -215,7 +215,7 @@ namespace SonDirenis.Tests.EditMode
             Entity dusman = DusmanOlustur(new float3(5f, 0f, 0f), 10f);
 
             var buffer = _em.GetBuffer<IncomingDamage>(dusman);
-            buffer.Add(new IncomingDamage { Amount = 25f, Source = Entity.Null, FromTower = true });
+            buffer.Add(new IncomingDamage { Amount = 25f, Origin = Entity.Null, Kind = DamageSource.Tower });
 
             Ilerlet(1);
 

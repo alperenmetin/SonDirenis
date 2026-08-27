@@ -91,8 +91,8 @@ namespace SonDirenis.Kale.Systems
                     ecb.AppendToBuffer(dusman, new IncomingDamage
                     {
                         Amount = kirbac.ValueRO.Damage,
-                        Source = kirbac.ValueRO.Source,
-                        FromTower = true,
+                        Origin = kirbac.ValueRO.Source,
+                        Kind = DamageSource.Tower,
                     });
 
                     vurulanlar.Add(new WhipHitRecord { Value = dusman });

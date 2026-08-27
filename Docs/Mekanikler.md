@@ -60,11 +60,15 @@ kullanılıyor.
 
 ## Yerleştirilebilir Kuleler (4 adet, okul başına 1)
 
+> **REVİZYON (28 Ağustos 2026, Tosbaga):** Yankı Kulesi artık HASAR VERİYOR. Önceki tasarımda
+> saf SUP'tu ("hasar vermez" ayrıca vurgulanmıştı); şimdi yavaşlatma ve açığa çıkarmanın
+> ÜSTÜNE hasar da ekleniyor. Aşağıdaki tablo bu revizyonu yansıtıyor.
+
 Kale Parası ile lane üzerine konan, Dinlenme Turu'ndaki kartlardan satın alınan ayrı yapılar.
 
 | Kule | Okul | Tip | Mekanik |
 |---|---|---|---|
-| **Yankı Kulesi** | Dinleyiciler | SUP | Periyodik, merkezden dışa genişleyen GERÇEK ses dalgası (fiziksel, büyüyen halka collider). Önden kenarı temas ettiği HER düşmana etki eder. **Hasar vermez** — yavaşlatma + gizli düşmanı açığa çıkarma. |
+| **Yankı Kulesi** | Dinleyiciler | ATTACK + SUP | Periyodik, merkezden dışa genişleyen GERÇEK ses dalgası (fiziksel, büyüyen halka collider). Önden kenarı temas ettiği HER düşmana etki eder. **Hasar verir** + yavaşlatma + gizli düşmanı açığa çıkarma. |
 | **İplik Kırbacı** | Dokutekçiler | ATTACK | Periyodik, hızlı uzayıp geri çekilen GERÇEK bir iplik/kırbaç (hitscan değil, fiziksel obje). Boyunca temas ettiği HER düşmana hasar — bir hatta dizili birçok düşmanı aynı anda vurur. |
 | **Gerilim Okçuları** | Aşkın Dokuyucular | ATTACK | Okçu alt sistemiyle aynı kod, farklı stat: 2 okçu (Ana Kule'nin 3'ünden az), her ok daha yüksek hasarlı + daha hızlı. "Az ama güçlendirilmiş." |
 | **Alev Kulesi** | Doğa Dokumacıları | ATTACK | Mermi değil doğrudan büyü: hedef bölgede telegraflı (kısa gecikmeli) tek seferlik patlama — genişleyip sönen küre/halka collider. Patlama anında alanda kim varsa yüksek hasar. Düşman gecikme sırasında kaçarsa hasar almaz. |
@@ -88,7 +92,7 @@ friendly fire olur mu? Varsayım: hayır, oklar Hero'yu görmezden gelir (deği�
   hızlanır + gelen saldırılardan otomatik kaçınır (i-frame). Cooldown'lu. **Permadeath riskini
   yönetmenin ana aracı** — "acil durum" paniği butonu. Hero Parası ile geliştirilebilir (süre
   uzatma, cooldown azaltma).
-- **[GRAY-BOX SONRASI] Ses Dalgası:** Yankı Kulesi'ne benzer ama HASARLI bir versiyon —
+- **[GRAY-BOX SONRASI] Ses Dalgası:** Yankı Kulesi'ne benzer bir hero yeteneği —
   çekirdek kombo+kaçış döngüsü kanıtlanmadan eklenmiyor (kit şişkinliği riski).
 
 ## Ekonomi — İki Para Birimi (run-içi)

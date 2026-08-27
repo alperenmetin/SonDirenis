@@ -10,8 +10,11 @@ using Unity.Transforms;
 namespace SonDirenis.Tests.EditMode
 {
     /// <summary>
-    /// Yankı Kulesi testleri. En kritik olanı <see cref="Dalga_HasarVermez"/> — bu kule
-    /// SUP tipi ve hasar vermemesi bir kez yanlış yazılmıştı, regresyona karşı kilitli.
+    /// Yankı Kulesi testleri.
+    ///
+    /// REVİZYON (28 Ağustos 2026): Bu kule artık hasar veriyor. Eskiden burada
+    /// "Dalga_HasarVermez" testi vardı; yerini <see cref="Dalga_HasarVerir"/> ve
+    /// <see cref="Dalga_HasarDaDalgaBasinaBirKezUygulanir"/> aldı.
     /// </summary>
     public class EchoPulseTests
     {
@@ -49,7 +52,8 @@ namespace SonDirenis.Tests.EditMode
             }
         }
 
-        private Entity YankiKulesiOlustur(float aralik, float azamiYaricap, float hiz)
+        private Entity YankiKulesiOlustur(float aralik, float azamiYaricap, float hiz,
+                                          float hasar = 12f)
         {
             Entity kule = _em.CreateEntity(
                 typeof(EchoPulseConfig), typeof(EchoPulseState), typeof(LocalTransform));
@@ -59,6 +63,7 @@ namespace SonDirenis.Tests.EditMode
                 PulseInterval = aralik,
                 MaxRadius = azamiYaricap,
                 ExpandSpeed = hiz,
+                Damage = hasar,
                 SlowFactor = 0.4f,
                 SlowDuration = 2.5f,
                 RevealDuration = 4f,
@@ -144,19 +149,47 @@ namespace SonDirenis.Tests.EditMode
         }
 
         [Test]
-        public void Dalga_HasarVermez()
+        public void Dalga_HasarVerir()
         {
-            // Yankı Kulesi SUP tipi. Bu davranış Mimari'nin ilk taslağında yanlış
-            // yazılmıştı — test regresyonu engelliyor.
-            YankiKulesiOlustur(aralik: 0.2f, azamiYaricap: 20f, hiz: 10f);
+            // REVİZYON: bu kule artık ATTACK + SUP. Hasarın YANINDA yavaşlatma ve
+            // açığa çıkarma da duruyor — hasar eklenirken destek etkileri kaybolmamalı.
+            YankiKulesiOlustur(aralik: 1000f, azamiYaricap: 20f, hiz: 10f, hasar: 12f);
+            Entity dusman = DusmanOlustur(new float3(3f, 0f, 0f));
+
+            Ilerlet(10, 0.1f);
+
+            Assert.AreEqual(12f, 100f - _em.GetComponentData<Health>(dusman).Current, 0.001f,
+                "Yankı Kulesi hasar vermeli.");
+            Assert.IsTrue(_em.HasComponent<Slowed>(dusman),
+                "Hasar eklendi diye yavaşlatma kaybolmamalı.");
+        }
+
+        [Test]
+        public void Dalga_HasarDaDalgaBasinaBirKezUygulanir()
+        {
+            // Ön kenar bandı mantığı hasar için de geçerli olmalı: dalga üzerinden
+            // geçtikten sonra hasar TEKRARLANMAMALI.
+            YankiKulesiOlustur(aralik: 1000f, azamiYaricap: 30f, hiz: 10f, hasar: 12f);
             Entity dusman = DusmanOlustur(new float3(3f, 0f, 0f));
 
             Ilerlet(40, 0.1f);
 
-            Assert.IsTrue(_em.HasComponent<Slowed>(dusman), "Etki uygulanmış olmalı (test anlamlı olsun).");
-            Assert.AreEqual(100f, _em.GetComponentData<Health>(dusman).Current, 0.001f,
-                "Yankı Kulesi HASAR VERMEMELİ.");
-            Assert.IsFalse(_em.HasComponent<DeadTag>(dusman));
+            Assert.AreEqual(12f, 100f - _em.GetComponentData<Health>(dusman).Current, 0.001f,
+                "Tek dalga tam bir kez hasar vermeli.");
+        }
+
+        [Test]
+        public void HasarSifirsaSadeceDestekEtkisiUygulanir()
+        {
+            // Denge kararı değişirse (kule tekrar saf SUP yapılmak istenirse) tek
+            // yapılacak Damage'i 0 bırakmak — kod yolu bunu destekliyor.
+            YankiKulesiOlustur(aralik: 1000f, azamiYaricap: 20f, hiz: 10f, hasar: 0f);
+            Entity dusman = DusmanOlustur(new float3(3f, 0f, 0f));
+
+            Ilerlet(10, 0.1f);
+
+            Assert.AreEqual(100f, _em.GetComponentData<Health>(dusman).Current, 0.001f);
+            Assert.IsTrue(_em.HasComponent<Slowed>(dusman));
         }
 
         [Test]

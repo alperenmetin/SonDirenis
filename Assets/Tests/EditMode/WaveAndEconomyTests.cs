@@ -337,8 +337,8 @@ namespace SonDirenis.Tests.EditMode
             _em.GetBuffer<IncomingDamage>(dusman).Add(new IncomingDamage
             {
                 Amount = 50f,
-                Source = Entity.Null,
-                FromTower = true,
+                Origin = Entity.Null,
+                Kind = DamageSource.Tower,
             });
 
             Ilerlet(2);
@@ -357,8 +357,8 @@ namespace SonDirenis.Tests.EditMode
             _em.GetBuffer<IncomingDamage>(dusman).Add(new IncomingDamage
             {
                 Amount = 50f,
-                Source = Entity.Null,
-                FromTower = false,
+                Origin = Entity.Null,
+                Kind = DamageSource.Hero,
             });
 
             Ilerlet(2);
@@ -376,8 +376,8 @@ namespace SonDirenis.Tests.EditMode
             _em.GetBuffer<IncomingDamage>(dusman).Add(new IncomingDamage
             {
                 Amount = 50f,
-                Source = Entity.Null,
-                FromTower = true,
+                Origin = Entity.Null,
+                Kind = DamageSource.Tower,
             });
 
             Ilerlet(10);

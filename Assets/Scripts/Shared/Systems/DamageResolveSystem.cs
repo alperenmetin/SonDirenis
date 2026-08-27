@@ -57,14 +57,14 @@ namespace SonDirenis.Shared
 
                 for (int i = 0; i < damages.Length; i++)
                 {
-                    if (damages[i].FromTower && kuleHasarinaBagisik)
+                    if (damages[i].Kind == DamageSource.Tower && kuleHasarinaBagisik)
                     {
                         continue;
                     }
 
                     toplam += damages[i].Amount;
 
-                    if (!damages[i].FromTower)
+                    if (damages[i].Kind == DamageSource.Hero)
                     {
                         heroKatkisiVar = true;
                     }
@@ -84,10 +84,10 @@ namespace SonDirenis.Shared
                 {
                     ecb.AddComponent<DeadTag>(entity);
 
-                    // VARSAYIM: öldürücü karede Hero kaynaklı (kule dışı) hasar varsa
-                    // kredi Hero'nun. Son vuruşun kime ait olduğunu tam izlemek yerine
-                    // bu seçildi; ekonominin TBD olduğu bir noktada daha karmaşık bir
-                    // kredi modeli kurmak erken olurdu.
+                    // VARSAYIM: öldürücü karede Hero kaynaklı hasar varsa kredi
+                    // Hero'nun, yoksa kulelerin. Son vuruşun kime ait olduğunu tam
+                    // izlemek yerine bu seçildi. DamageSource.Enemy krediye hiç
+                    // sayılmaz — düşman hasarı ne Hero Puanı ne Kule Puanı üretir.
                     ecb.AddComponent(entity, new KillCredit { ToHero = heroKatkisiVar });
                 }
             }

@@ -20,7 +20,12 @@ namespace SonDirenis.Kale.Authoring
         [Tooltip("Genişleme hızı (m/s). Düşük olması düşmanın kaçabilmesini sağlar.")]
         [Min(0.1f)] public float ExpandSpeed = 8f;
 
-        [Header("Etki (HASAR YOK — bu kule SUP tipi)")]
+        [Header("Hasar")]
+        [Tooltip("Dalganın ön kenarının temas ettiği düşmana verdiği hasar. " +
+                 "Dalga başına düşman başına bir kez uygulanır.")]
+        [Min(0f)] public float Damage = 12f;
+
+        [Header("Destek etkileri")]
         [Tooltip("Hız çarpanı. 0.4 → düşman normalin %40'ı hızla gider.")]
         [Range(0.05f, 1f)] public float SlowFactor = 0.4f;
 
@@ -41,6 +46,7 @@ namespace SonDirenis.Kale.Authoring
                 PulseInterval = authoring.PulseInterval,
                 MaxRadius = authoring.MaxRadius,
                 ExpandSpeed = authoring.ExpandSpeed,
+                Damage = authoring.Damage,
                 SlowFactor = authoring.SlowFactor,
                 SlowDuration = authoring.SlowDuration,
                 RevealDuration = authoring.RevealDuration,

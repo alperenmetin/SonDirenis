@@ -3,27 +3,43 @@ using Unity.Entities;
 namespace SonDirenis.Shared
 {
     /// <summary>
-    /// Bir frame içinde hedefte biriken hasar. Hasar üreten sistemler (ok, alev patlaması,
-    /// iplik kırbacı, hero vuruşu) buraya yazar; <see cref="DamageResolveSystem"/> uygular
-    /// ve temizler.
+    /// Hasarın kimden geldiği.
+    ///
+    /// Önce bir <c>bool FromTower</c> vardı; düşmanlar hasar vermeye başlayınca yetmedi.
+    /// "Kule değil" artık "Hero" demek olmuyor (düşman da olabilir) ve öldürme kredisi
+    /// yanlış hesaplanırdı — düşmanın vurduğu bir hedefin ölümü Hero'ya yazılırdı.
+    /// </summary>
+    public enum DamageSource : byte
+    {
+        /// <summary>Kule ya da kule mermisi. Dost ateşi kontrolüne takılan tek tür.</summary>
+        Tower = 0,
+
+        /// <summary>Hero'nun kendi saldırısı. Öldürme kredisi Hero'ya yazılır.</summary>
+        Hero = 1,
+
+        /// <summary>Düşman saldırısı.</summary>
+        Enemy = 2,
+    }
+
+    /// <summary>
+    /// Bir frame içinde hedefte biriken hasar. Hasar üreten sistemler (ok, ses dalgası,
+    /// alev patlaması, iplik kırbacı, hero vuruşu, düşman saldırısı) buraya yazar;
+    /// <see cref="DamageResolveSystem"/> uygular ve temizler.
     ///
     /// Mimari'deki "event/komut deseni"nin hasar tarafındaki karşılığı: hasar üreten sistem
     /// canı doğrudan değiştirmiyor, veriyi hedefin buffer'ına bırakıyor. Böylece sistemler
-    /// birbirine referans vermiyor ve dost ateşi/zırh gibi kurallar tek bir yerde uygulanıyor.
+    /// birbirine referans vermiyor ve dost ateşi/dokunulmazlık gibi kurallar tek bir yerde
+    /// uygulanıyor.
     /// </summary>
     [InternalBufferCapacity(4)]
     public struct IncomingDamage : IBufferElementData
     {
         public float Amount;
 
-        /// <summary>Hasarı üreten entity (ok, kule, hero). Şimdilik sadece teşhis/log için.</summary>
-        public Entity Source;
+        /// <summary>Hasarı üreten entity (ok, kule, hero, düşman).</summary>
+        public Entity Origin;
 
-        /// <summary>
-        /// Kaynak bir kule/kule mermisi mi? Hero'ya dost ateşi geçirmemek için gerekli
-        /// (bkz. Docs/Mimari.md → "Mod Mimarisi", dost ateşine bağışıklık).
-        /// </summary>
-        public bool FromTower;
+        public DamageSource Kind;
     }
 
     /// <summary>

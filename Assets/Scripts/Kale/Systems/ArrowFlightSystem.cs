@@ -65,8 +65,8 @@ namespace SonDirenis.Kale.Systems
                     ecb.AppendToBuffer(vurulan, new IncomingDamage
                     {
                         Amount = ok.ValueRO.Damage,
-                        Source = ok.ValueRO.Source,
-                        FromTower = true,
+                        Origin = ok.ValueRO.Source,
+                        Kind = DamageSource.Tower,
                     });
                     ecb.DestroyEntity(okEntity);
                     continue;

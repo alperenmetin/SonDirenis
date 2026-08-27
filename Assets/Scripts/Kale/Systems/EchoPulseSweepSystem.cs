@@ -8,11 +8,13 @@ using Unity.Transforms;
 namespace SonDirenis.Kale.Systems
 {
     /// <summary>
-    /// Ses dalgalarını genişletir ve ön kenarının süpürdüğü düşmanlara yavaşlatma +
-    /// açığa çıkarma uygular. Yarıçapı en büyük değere ulaşan dalga söner.
+    /// Ses dalgalarını genişletir ve ön kenarının süpürdüğü düşmanlara hasar +
+    /// yavaşlatma + açığa çıkarma uygular. Yarıçapı en büyük değere ulaşan dalga söner.
     ///
-    /// HASAR YOK — bu sistem <see cref="IncomingDamage"/>'e hiçbir şey yazmaz. Yankı
-    /// Kulesi SUP tipidir (Docs/Mekanikler.md).
+    /// REVİZYON (28 Ağustos 2026, Tosbaga): Bu kule artık HASAR DA VERİYOR. Önceki
+    /// tasarımda saf SUP'tu. Yavaşlatma ve açığa çıkarma aynen duruyor, üstüne hasar
+    /// eklendi — ön kenar bandı mantığı sayesinde hasar da dalga başına düşman başına
+    /// tam bir kez uygulanıyor.
     ///
     /// Gizli düşmanlar bilerek DAHİL: dalganın asıl işlerinden biri onları açığa
     /// çıkarmak, dolayısıyla hedefleme sorgularının aksine burada <see cref="HiddenTag"/>
@@ -21,6 +23,7 @@ namespace SonDirenis.Kale.Systems
     [BurstCompile]
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     [UpdateAfter(typeof(EchoPulseEmitSystem))]
+    [UpdateBefore(typeof(DamageResolveSystem))]
     public partial struct EchoPulseSweepSystem : ISystem
     {
         private EntityQuery _dusmanSorgusu;
@@ -72,6 +75,16 @@ namespace SonDirenis.Kale.Systems
                     }
 
                     Entity dusman = dusmanlar[i];
+
+                    if (dalga.ValueRO.Damage > 0f)
+                    {
+                        ecb.AppendToBuffer(dusman, new IncomingDamage
+                        {
+                            Amount = dalga.ValueRO.Damage,
+                            Origin = dalga.ValueRO.Source,
+                            Kind = DamageSource.Tower,
+                        });
+                    }
 
                     ecb.AddComponent(dusman, new Slowed
                     {

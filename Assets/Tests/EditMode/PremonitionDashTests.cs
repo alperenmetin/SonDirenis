@@ -96,8 +96,8 @@ namespace SonDirenis.Tests.EditMode
             _em.GetBuffer<IncomingDamage>(_hero).Add(new IncomingDamage
             {
                 Amount = miktar,
-                Source = Entity.Null,
-                FromTower = kuleden,
+                Origin = Entity.Null,
+                Kind = kuleden ? DamageSource.Tower : DamageSource.Hero,
             });
         }
 

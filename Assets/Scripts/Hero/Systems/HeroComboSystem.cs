@@ -158,10 +158,10 @@ namespace SonDirenis.Hero.Systems
                 ecb.AppendToBuffer(dusmanlar[i], new IncomingDamage
                 {
                     Amount = hasar,
-                    Source = Entity.Null,
+                    Origin = Entity.Null,
 
                     // Hero hasarı kule hasarı DEĞİL — dost ateşi bağışıklığı buna takılmasın.
-                    FromTower = false,
+                    Kind = DamageSource.Hero,
                 });
             }
         }

@@ -338,7 +338,7 @@ namespace SonDirenis.Tests.EditMode
         [Test]
         public void HeroHasariKuleHasariSayilmaz()
         {
-            // Hero'nun vuruşu FromTower=false olmalı, yoksa ImmuneToTowerDamage taşıyan
+            // Hero'nun vuruşu Kind=Hero olmalı, yoksa ImmuneToTowerDamage taşıyan
             // hedeflere hiç işlemezdi.
             HeroOlustur(vurusSuresi: 0.2f, temasAni: 0.05f, hasar: 30f);
 

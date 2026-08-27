@@ -3,11 +3,11 @@ using Unity.Entities;
 namespace SonDirenis.Kale
 {
     /// <summary>
-    /// Yankı Kulesi (Dinleyiciler okulu) — SUP tipi.
+    /// Yankı Kulesi (Dinleyiciler okulu) — ATTACK + SUP.
     ///
-    /// HASAR VERMEZ. Bu satır bilerek büyük yazıldı: Mimari dokümanının ilk taslağında
-    /// yanlış yazılmıştı, sonra düzeltildi. Etkisi sadece yavaşlatma + gizli düşmanı
-    /// açığa çıkarma (Docs/Mekanikler.md → Yerleştirilebilir Kuleler tablosu).
+    /// REVİZYON (28 Ağustos 2026, Tosbaga): Bu kule ARTIK HASAR VERİYOR. Önceki tasarımda
+    /// saf SUP'tu (yalnızca yavaşlatma + açığa çıkarma); şimdi bunların ÜSTÜNE hasar da
+    /// ekleniyor. Yani ATTACK + SUP karması oldu.
     /// </summary>
     public struct EchoPulseConfig : IComponentData
     {
@@ -19,6 +19,9 @@ namespace SonDirenis.Kale
 
         /// <summary>Dalganın genişleme hızı (m/s). Kaçmayı mümkün kılan şey bu.</summary>
         public float ExpandSpeed;
+
+        /// <summary>Dalganın ön kenarının temas ettiği düşmana verdiği hasar.</summary>
+        public float Damage;
 
         /// <summary>Uygulanan hız çarpanı, 0..1.</summary>
         public float SlowFactor;
@@ -51,6 +54,7 @@ namespace SonDirenis.Kale
         public float MaxRadius;
         public float ExpandSpeed;
 
+        public float Damage;
         public float SlowFactor;
         public float SlowDuration;
         public float RevealDuration;
