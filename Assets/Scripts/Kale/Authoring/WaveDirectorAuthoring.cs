@@ -22,6 +22,25 @@ namespace SonDirenis.Kale.Authoring
         [Tooltip("Kart çekilişinin tohumu. Sabit tutmak tekrarlanabilir test sağlar.")]
         public uint RandomSeed = 1;
 
+        [Header("Dalga spawn'ı")]
+        [Tooltip("Düşman prefab'ı. Üzerinde EnemyAuthoring olmalı.")]
+        public GameObject EnemyPrefab;
+
+        [Tooltip("Birinci dalgadaki düşman sayısı.")]
+        [Min(0)] public int BaseEnemyCount = 8;
+
+        [Tooltip("Her dalgada eklenen düşman sayısı — 'sonraki dalga daha zor'.")]
+        [Min(0)] public int EnemyCountGrowthPerWave = 3;
+
+        [Tooltip("İki spawn arası süre (saniye).")]
+        [Min(0.01f)] public float SpawnInterval = 0.6f;
+
+        [Tooltip("Düşmanların doğduğu nokta (dünya uzayı).")]
+        public Vector3 SpawnPoint = new Vector3(0f, 0f, 40f);
+
+        [Tooltip("Spawn noktası etrafındaki saçılma yarıçapı — üst üste doğmasınlar.")]
+        [Min(0f)] public float SpawnScatter = 1.5f;
+
         [Header("Başlangıç parası (run-içi)")]
         [Tooltip("Run başında elde olan para. Sadece kule satın almaya yarar.")]
         [Min(0)] public int StartingMoney = 100;
@@ -76,6 +95,24 @@ namespace SonDirenis.Kale.Authoring
                 HeroPointPerKill = authoring.HeroPointPerKill,
                 TowerPointPerKill = authoring.TowerPointPerKill,
             });
+
+            AddComponent(yonetici, new WaveSpawnerConfig
+            {
+                EnemyPrefab = GetEntity(authoring.EnemyPrefab, TransformUsageFlags.Dynamic),
+                BaseCount = authoring.BaseEnemyCount,
+                CountGrowthPerWave = authoring.EnemyCountGrowthPerWave,
+                SpawnInterval = authoring.SpawnInterval,
+                SpawnPoint = authoring.SpawnPoint,
+                SpawnScatter = authoring.SpawnScatter,
+            });
+            AddComponent(yonetici, new WaveSpawnerState());
+
+            if (authoring.EnemyPrefab == null)
+            {
+                Debug.LogWarning(
+                    $"[{authoring.name}] EnemyPrefab atanmamış; hiç düşman doğmayacak " +
+                    "ve dalga hiç bitmeyecek.", authoring);
+            }
 
             AddBuffer<OfferedCard>(yonetici);
             AddBuffer<PurchaseCardRequest>(yonetici);

@@ -11,7 +11,25 @@ namespace SonDirenis.Kale.Authoring
     [DisallowMultipleComponent]
     public class EnemyAuthoring : MonoBehaviour
     {
+        [Header("Can")]
         [Min(1f)] public float MaxHealth = 40f;
+
+        [Header("Hareket")]
+        [Min(0.01f)] public float MoveSpeed = 3f;
+
+        [Tooltip("Ara noktaya bu kadar yaklaşınca 'vardım' sayılır (metre).")]
+        [Min(0.01f)] public float WaypointTolerance = 0.5f;
+
+        [Header("Saldırı")]
+        [Tooltip("Bu mesafeye girince durup vurmaya başlar (metre).")]
+        [Min(0.01f)] public float AttackRange = 1.8f;
+
+        [Tooltip("İki vuruş arası süre (saniye).")]
+        [Min(0.01f)] public float AttackInterval = 1.2f;
+
+        [Min(0f)] public float AttackDamage = 8f;
+
+        [Header("Hedefleme")]
 
         [Tooltip("Hero bu mesafeden yakınsa düşman Ana Kule yerine Hero'ya yönelir.")]
         [Min(0f)] public float HeroPriorityRange = 12f;
@@ -39,6 +57,21 @@ namespace SonDirenis.Kale.Authoring
             {
                 HeroPriorityRange = authoring.HeroPriorityRange,
             });
+
+            AddComponent(dusman, new EnemyMovementConfig
+            {
+                MoveSpeed = authoring.MoveSpeed,
+                WaypointTolerance = authoring.WaypointTolerance,
+            });
+            AddComponent(dusman, new EnemyPathProgress { NextWaypoint = 0 });
+
+            AddComponent(dusman, new EnemyAttackConfig
+            {
+                Range = authoring.AttackRange,
+                Interval = authoring.AttackInterval,
+                Damage = authoring.AttackDamage,
+            });
+            AddComponent(dusman, new EnemyAttackState { Cooldown = 0f });
 
             if (authoring.StartsHidden)
             {
