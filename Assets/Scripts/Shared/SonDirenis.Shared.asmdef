@@ -2,7 +2,13 @@
     "name": "SonDirenis.Shared",
     "rootNamespace": "SonDirenis.Shared",
     "references": [
-        "SonDirenis.Core"
+        "SonDirenis.Core",
+        "Unity.Entities",
+        "Unity.Transforms",
+        "Unity.Entities.Hybrid",
+        "Unity.Collections",
+        "Unity.Mathematics",
+        "Unity.Burst"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

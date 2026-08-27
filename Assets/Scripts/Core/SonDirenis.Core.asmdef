@@ -1,7 +1,14 @@
 {
     "name": "SonDirenis.Core",
     "rootNamespace": "SonDirenis.Core",
-    "references": [],
+    "references": [
+        "Unity.Entities",
+        "Unity.Transforms",
+        "Unity.Entities.Hybrid",
+        "Unity.Collections",
+        "Unity.Mathematics",
+        "Unity.Burst"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": true,

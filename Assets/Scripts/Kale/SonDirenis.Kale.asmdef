@@ -3,7 +3,13 @@
     "rootNamespace": "SonDirenis.Kale",
     "references": [
         "SonDirenis.Core",
-        "SonDirenis.Shared"
+        "SonDirenis.Shared",
+        "Unity.Entities",
+        "Unity.Transforms",
+        "Unity.Entities.Hybrid",
+        "Unity.Collections",
+        "Unity.Mathematics",
+        "Unity.Burst"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
