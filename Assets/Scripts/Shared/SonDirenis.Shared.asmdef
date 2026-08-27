@@ -1,0 +1,16 @@
+{
+    "name": "SonDirenis.Shared",
+    "rootNamespace": "SonDirenis.Shared",
+    "references": [
+        "SonDirenis.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,17 @@
+{
+    "name": "SonDirenis.Hero",
+    "rootNamespace": "SonDirenis.Hero",
+    "references": [
+        "SonDirenis.Core",
+        "SonDirenis.Shared"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
